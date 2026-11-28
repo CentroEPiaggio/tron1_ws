@@ -5,6 +5,7 @@ ROS 2 **Humble** workspace to control the LimX Dynamics TRON1 wheel-foot (WF_TRO
 - Design: [docs/architecture.md](docs/architecture.md)
 - SDK facts and the LimX conventions we follow: [docs/sdk_notes.md](docs/sdk_notes.md)
 - Training in MuJoCo instead of Isaac Lab (not implemented): [docs/mujoco_training.md](docs/mujoco_training.md)
+- Robot model with Thunder Dynamics instead of Pinocchio (plan): [docs/thunder_integration.md](docs/thunder_integration.md)
 
 ```
 src/
