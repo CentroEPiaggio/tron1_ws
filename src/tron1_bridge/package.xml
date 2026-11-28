@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>tron1_bridge</name>
+  <version>0.1.0</version>
+  <description>The only node that talks to limxsdk: robot state to ROS, joint commands to the robot, safety.</description>
+  <maintainer email="giorgio.simonini@phd.unipi.it">Giorgio Simonini</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>rclcpp_components</depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_msgs</depend>
+  <depend>std_srvs</depend>
+  <depend>diagnostic_msgs</depend>
+  <depend>tron1_msgs</depend>
+  <depend>limxsdk_lowlevel</depend>
+  <test_depend>ament_cmake_gtest</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

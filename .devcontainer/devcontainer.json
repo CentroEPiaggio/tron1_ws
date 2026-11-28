@@ -1,0 +1,26 @@
+// For format details, see https://aka.ms/devcontainer.json.
+{
+	"name": "TRON1 ROS2 Humble Dev",
+	"initializeCommand": "echo \"MYUID=$(id -u)\\nMYGID=$(id -g)\\nINPUT_GID=$(getent group input | cut -d: -f3)\" > .devcontainer/.env; xhost +local: > /dev/null 2>&1 || true",
+	"dockerComposeFile": "docker-compose.yml",
+	"service": "dev",
+	"workspaceFolder": "${localWorkspaceFolder}",
+
+	// Configure tool-specific properties.
+	"customizations": {
+		"vscode": {
+			"extensions": [
+				"ms-vscode.cpptools",
+				"ms-vscode.cpptools-extension-pack",
+				"vscode-icons-team.vscode-icons",
+				"eamodio.gitlens",
+				"Ranch-Hand-Robotics.rde-ros-2",
+				"ms-python.python"
+			]
+		}
+	},
+
+	// Execute after start container
+	"postStartCommand": "bash",
+	"overrideCommand": true
+}

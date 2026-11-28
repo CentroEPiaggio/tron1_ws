@@ -1,0 +1,23 @@
+tron1_control:
+  ros__parameters:
+    controller: tron1_control::LqrWip
+    rate_hz: 500.0
+    joint_names: [abad_L_Joint, hip_L_Joint, knee_L_Joint, wheel_L_Joint,
+                  abad_R_Joint, hip_R_Joint, knee_R_Joint, wheel_R_Joint]
+    params:
+      urdf_file: package://robot_description/pointfoot/WF_TRON1A/urdf/robot.urdf
+      joint_names: [abad_L_Joint, hip_L_Joint, knee_L_Joint, wheel_L_Joint,
+                    abad_R_Joint, hip_R_Joint, knee_R_Joint, wheel_R_Joint]
+      leg_pose: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+      # Stiff legs: the rigid-leg pendulum model fails with the RL gains (42 / 2.5) in MuJoCo.
+      leg_kp: 150.0
+      leg_kd: 4.0
+      ramp_duration: 1.0
+      wheel_radius: 0.127                  # MJCF/URDF wheel collision cylinder
+      # [integral of v error, theta, theta_dot, v error]. A heavier integral (10) balances nominally
+      # but falls with a 3 cm base CoM offset in MuJoCo (2026-11-28 eval).
+      q_pitch: [1.0, 100.0, 1.0, 10.0]
+      r_pitch: 1.0
+      integral_limit: 2.0                  # [m]; x K_pitch[0] (~3.1) = max ~6 Nm of integral torque
+      q_yaw: 1.0
+      r_yaw: 0.1

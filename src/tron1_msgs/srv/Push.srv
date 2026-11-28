@@ -1,0 +1,5 @@
+# Apply an external force at the base center of mass in MuJoCo (xfrc_applied).
+geometry_msgs/Vector3 force   # world frame [N]
+float64 duration              # [s]
+---
+bool success

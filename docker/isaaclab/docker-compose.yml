@@ -1,0 +1,20 @@
+# docker compose -f docker/isaaclab/docker-compose.yml run --rm train
+# then, inside:  ${ISAACLAB_PATH}/isaaclab.sh -p scripts/rsl_rl/train.py --task Isaac-Limx-WF-Blind-Flat-v0 --num_envs 4096 --headless
+services:
+  train:
+    build: .
+    image: tron1-isaaclab:2.1.0
+    environment:
+      - ACCEPT_EULA=Y
+      - PRIVACY_CONSENT=Y
+    volumes:
+      # Checkpoints and exported ONNX policies land here on the host.
+      - ./logs:/workspace/tron1-rl-isaaclab/logs
+    network_mode: host
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>tron1_control</name>
+  <version>0.1.0</version>
+  <description>Controller host and controller plugins (rl_policy, lqr_wip, wbc_qp, pd_stand).</description>
+  <maintainer email="giorgio.simonini@phd.unipi.it">Giorgio Simonini</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>rclcpp_components</depend>
+  <depend>pluginlib</depend>
+  <depend>ament_index_cpp</depend>
+  <depend>geometry_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_srvs</depend>
+  <depend>tron1_msgs</depend>
+  <depend>eigen</depend>
+  <depend>yaml-cpp</depend>
+  <depend>pinocchio</depend>
+  <!-- ONNX Runtime (C++) is not a rosdep key: installed in /opt/onnxruntime by the Dockerfile. -->
+  <exec_depend>robot_description</exec_depend>
+  <test_depend>ament_cmake_gtest</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

@@ -1,0 +1,10 @@
+build/
+install/
+log/
+.devcontainer/.env
+.devcontainer/commandhistory/.bash_history
+__pycache__/
+docker/isaaclab/logs/
+eval_results/
+CLAUDE.md
+src/tron1_control/test/reference_walk.yaml

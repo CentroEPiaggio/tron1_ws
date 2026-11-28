@@ -1,0 +1,8 @@
+# Overrides for the real robot, loaded after bridge.yaml. Conservative for the first gantry
+# tests (milestone 6): raise them step by step once the watchdog and e-stop are verified.
+tron1_bridge:
+  ros__parameters:
+    watchdog_timeout_ms: 20.0
+    tau_max: [30.0, 30.0, 30.0, 15.0, 30.0, 30.0, 30.0, 15.0]
+    kp_max: 160.0
+    kd_max: 5.0

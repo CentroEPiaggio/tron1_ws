@@ -1,0 +1,60 @@
+# Evaluation scenarios, run identically for every controller (tron1_eval/scenario_runner.py).
+#
+# cmd:      reference profile, rows [t, vx, yaw_rate] (s, m/s, rad/s); `interp` is step or linear.
+# pushes:   [{t, force: [fx, fy, fz] world frame N, duration s}] applied at the base CoM.
+# mismatch: tron1_sim parameters for this scenario (unset = nominal model).
+# The magnitudes below are first guesses, to be tuned once both controllers run.
+settle_time: 3.0      # s between enabling control and the start of the scenario
+fall_height: 0.45     # base below this height [m] = fall (nominal standing height ~0.9 m)
+
+scenarios:
+  - name: vel_step
+    duration: 10.0
+    interp: step
+    cmd: [[0, 0.0, 0.0], [2, 0.5, 0.0], [6, 0.0, 0.0]]
+
+  - name: vel_ramp
+    duration: 12.0
+    interp: linear
+    cmd: [[0, 0.0, 0.0], [5, 1.0, 0.0], [7, 1.0, 0.0], [12, 0.0, 0.0]]
+
+  - name: yaw_step
+    duration: 8.0
+    interp: step
+    cmd: [[0, 0.0, 0.0], [2, 0.0, 0.8], [5, 0.0, 0.0]]
+
+  - name: push_longitudinal
+    duration: 8.0
+    interp: step
+    cmd: [[0, 0.0, 0.0]]
+    pushes: [{t: 2.0, force: [60.0, 0.0, 0.0], duration: 0.2}]
+
+  - name: push_lateral
+    duration: 8.0
+    interp: step
+    cmd: [[0, 0.0, 0.0]]
+    pushes: [{t: 2.0, force: [0.0, 40.0, 0.0], duration: 0.2}]
+
+  - name: mismatch_mass
+    duration: 10.0
+    interp: step
+    cmd: [[0, 0.0, 0.0], [2, 0.5, 0.0], [6, 0.0, 0.0]]
+    mismatch: {mass_scale: 1.3}
+
+  - name: mismatch_com
+    duration: 10.0
+    interp: step
+    cmd: [[0, 0.0, 0.0], [2, 0.5, 0.0], [6, 0.0, 0.0]]
+    mismatch: {com_offset: [0.03, 0.0, 0.0]}
+
+  - name: mismatch_friction
+    duration: 10.0
+    interp: step
+    cmd: [[0, 0.0, 0.0], [2, 0.5, 0.0], [6, 0.0, 0.0]]
+    mismatch: {friction_scale: 0.4}
+
+  - name: mismatch_motor
+    duration: 10.0
+    interp: step
+    cmd: [[0, 0.0, 0.0], [2, 0.5, 0.0], [6, 0.0, 0.0]]
+    mismatch: {motor_scale: 0.8}

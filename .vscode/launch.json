@@ -1,0 +1,24 @@
+{
+	"version": "0.2.0",
+	"configurations": [
+		{
+			"name": "ROS: Launch sim",
+			"type": "ros2",
+			"request": "launch",
+			"target": "${workspaceFolder}/src/tron1_bringup/launch/sim.launch.py",
+			"preLaunchTask": "build_debug"
+		},
+		{
+			"name": "ROS: Attach",
+			"type": "ros2",
+			"request": "attach"
+		},
+		{
+			"name": "Python",
+			"type": "debugpy",
+			"request": "launch",
+			"program": "${file}",
+			"console": "integratedTerminal"
+		}
+	]
+}

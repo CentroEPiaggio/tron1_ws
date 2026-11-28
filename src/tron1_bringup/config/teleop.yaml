@@ -1,0 +1,16 @@
+# Joystick mapping for tron1_planning/teleop. The defaults are the LimX robot remote layout
+# (tron1-rl-deploy-ros2 robot_hw/config/joystick.yaml). For a USB gamepad on /joy, check the
+# indices with `ros2 topic echo /joy` and adjust.
+tron1_teleop:
+  ros__parameters:
+    joy_topic: /joy
+    axis_vx: 1        # left stick vertical
+    axis_vy: 0        # left stick horizontal
+    axis_yaw: 2       # right stick horizontal
+    scale_vx: 0.5     # m/s at full stick (as in the LimX deploy code)
+    scale_vy: 0.5
+    scale_yaw: 0.5    # rad/s
+    combo_enable: [4, 3]   # L1 + Y: start control
+    combo_disable: [4, 1]  # L1 + B: stop control (bridge goes to damping)
+    combo_estop: [4, 2]    # L1 + X: e-stop (latched in the bridge)
+    height: 0.0

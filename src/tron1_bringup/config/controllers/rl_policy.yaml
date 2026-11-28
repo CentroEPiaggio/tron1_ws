@@ -1,0 +1,12 @@
+tron1_control:
+  ros__parameters:
+    controller: tron1_control::RlPolicy
+    rate_hz: 500.0          # must equal loop_frequency in the policy's params.yaml
+    joint_names: [abad_L_Joint, hip_L_Joint, knee_L_Joint, wheel_L_Joint,
+                  abad_R_Joint, hip_R_Joint, knee_R_Joint, wheel_R_Joint]
+    params:
+      policy_dir: package://tron1_control/policies/wf_tron1a_isaaclab   # params.yaml + ONNX files
+      rl_type: isaaclab
+      # 0 = policy from the first tick, as in the LimX MuJoCo flow (policy already running when
+      # the robot is reset). The LimX deploy code uses 1.0 s (stand_mode in params.yaml).
+      stand_duration: 0.0

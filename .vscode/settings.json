@@ -1,0 +1,5 @@
+{
+    "remote.autoForwardPortsFallback": 0,
+    // C++ IntelliSense from the colcon build (merged by merge_compile_commands.py).
+    "C_Cpp.default.compileCommands": "${workspaceFolder}/build/compile_commands.json"
+}

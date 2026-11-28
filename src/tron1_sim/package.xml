@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>tron1_sim</name>
+  <version>0.1.0</version>
+  <description>MuJoCo simulator of TRON1 behind the limxsdk simulator interface, with push and model-mismatch hooks.</description>
+  <maintainer email="giorgio.simonini@phd.unipi.it">Giorgio Simonini</maintainer>
+  <license>Apache-2.0</license>
+
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>nav_msgs</exec_depend>
+  <exec_depend>std_srvs</exec_depend>
+  <exec_depend>tron1_msgs</exec_depend>
+  <exec_depend>robot_description</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+  <!-- mujoco and limxsdk are pip packages, installed by the Dockerfile. -->
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

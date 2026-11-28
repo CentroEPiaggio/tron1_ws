@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>tron1_bringup</name>
+  <version>0.1.0</version>
+  <description>Launch files (sim, real, eval) and configuration, one YAML per controller.</description>
+  <maintainer email="giorgio.simonini@phd.unipi.it">Giorgio Simonini</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>rclcpp_components</exec_depend>
+  <exec_depend>joy</exec_depend>
+  <exec_depend>tron1_bridge</exec_depend>
+  <exec_depend>tron1_control</exec_depend>
+  <exec_depend>tron1_sim</exec_depend>
+  <exec_depend>tron1_planning</exec_depend>
+  <exec_depend>tron1_description</exec_depend>
+  <exec_depend>tron1_eval</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

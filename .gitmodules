@@ -1,0 +1,12 @@
+[submodule "src/third_party/limxsdk-lowlevel"]
+	path = src/third_party/limxsdk-lowlevel
+	url = https://github.com/limxdynamics/limxsdk-lowlevel.git
+	shallow = true
+[submodule "src/third_party/tron1-robot-description"]
+	path = src/third_party/tron1-robot-description
+	url = https://github.com/limxdynamics/tron1-robot-description.git
+	shallow = true
+[submodule "src/third_party/tron1-rl-deploy-python"]
+	path = src/third_party/tron1-rl-deploy-python
+	url = https://github.com/limxdynamics/tron1-rl-deploy-python.git
+	shallow = true

@@ -1,0 +1,32 @@
+{
+	// Run inside the container (Dev Containers). Release is the default from .colcon/defaults.yaml.
+	// Note: --cmake-args on the command line replaces the defaults' cmake-args, so the debug task
+	// repeats them. Switching Release <-> Debug rebuilds everything.
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "build",
+			"type": "shell",
+			"command": "source /opt/ros/humble/setup.bash && colcon build && python3 .vscode/merge_compile_commands.py",
+			"options": { "cwd": "${workspaceFolder}", "shell": { "executable": "bash", "args": ["-c"] } },
+			"problemMatcher": ["$gcc"],
+			"group": { "kind": "build", "isDefault": true }
+		},
+		{
+			"label": "build_debug",
+			"type": "shell",
+			"command": "source /opt/ros/humble/setup.bash && colcon build --cmake-args -DCMAKE_BUILD_TYPE=Debug -DEXAMPLE=OFF -DCMAKE_EXPORT_COMPILE_COMMANDS=ON && python3 .vscode/merge_compile_commands.py",
+			"options": { "cwd": "${workspaceFolder}", "shell": { "executable": "bash", "args": ["-c"] } },
+			"problemMatcher": ["$gcc"],
+			"group": "build"
+		},
+		{
+			"label": "test",
+			"type": "shell",
+			"command": "source install/setup.bash && colcon test --packages-select tron1_bridge tron1_control tron1_eval && colcon test-result --verbose",
+			"options": { "cwd": "${workspaceFolder}", "shell": { "executable": "bash", "args": ["-c"] } },
+			"problemMatcher": [],
+			"group": "test"
+		}
+	]
+}

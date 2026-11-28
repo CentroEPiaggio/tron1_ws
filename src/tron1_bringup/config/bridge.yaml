@@ -1,0 +1,16 @@
+# tron1_bridge parameters (simulation and default). Limits from the WF_TRON1A URDF.
+tron1_bridge:
+  ros__parameters:
+    robot_type: WF_TRON1A
+    joint_names: [abad_L_Joint, hip_L_Joint, knee_L_Joint, wheel_L_Joint,
+                  abad_R_Joint, hip_R_Joint, knee_R_Joint, wheel_R_Joint]
+    imu_frame: limx_imu
+    watchdog_timeout_ms: 50.0     # no command for this long -> damping
+    damping_kd: 1.0               # damping mode gain [Nm s/rad] (LimX examples use 1.0)
+    q_min: [-0.38397, -1.012291, -0.872665, -1.0e6, -1.39626, -1.396263, -1.361357, -1.0e6]
+    q_max: [ 1.39626,  1.396263,  1.361357,  1.0e6,  0.38397,  1.012291,  0.872665,  1.0e6]
+    tau_max: [80.0, 80.0, 80.0, 40.0, 80.0, 80.0, 80.0, 40.0]   # URDF effort limits
+    kp_max: 200.0
+    kd_max: 10.0
+    limit_margin: 0.1             # measured position this far beyond a limit -> e-stop
+    remote_estop_buttons: [4, 2]  # robot remote L1 + X (LimX layout)

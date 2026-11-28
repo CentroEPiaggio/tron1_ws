@@ -1,0 +1,10 @@
+# Used through COLCON_DEFAULTS_FILE (set in the image). Run colcon from the workspace root.
+build:
+  base-paths: [src]
+  symlink-install: true
+  cmake-args:
+    - -DCMAKE_BUILD_TYPE=Release
+    - -DEXAMPLE=OFF            # limxsdk-lowlevel: do not build its examples
+    - -DCMAKE_EXPORT_COMPILE_COMMANDS=ON   # for C++ IntelliSense, see .vscode/merge_compile_commands.py
+test:
+  base-paths: [src]

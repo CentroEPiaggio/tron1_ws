@@ -1,0 +1,114 @@
+# TRON1 wheel-foot ROS 2 workspace
+
+ROS 2 **Humble** workspace to control the LimX Dynamics TRON1 wheel-foot (WF_TRON1A) in MuJoCo and on the real robot with the same controllers, and to compare model-based controllers with RL policies under identical conditions.
+
+- Design: [docs/architecture.md](docs/architecture.md)
+- SDK facts and the LimX conventions we follow: [docs/sdk_notes.md](docs/sdk_notes.md)
+- Training in MuJoCo instead of Isaac Lab (not implemented): [docs/mujoco_training.md](docs/mujoco_training.md)
+
+```
+src/
+  tron1_msgs/         JointCommand.msg, Push.srv
+  tron1_bridge/       the only limxsdk user: state -> ROS, commands -> robot, watchdog, e-stop (C++)
+  tron1_control/      controller host + plugins pd_stand, rl_policy, lqr_wip, wbc_qp (C++)
+  tron1_sim/          MuJoCo behind the limxsdk simulator interface, push/mismatch hooks (Python)
+  tron1_planning/     teleop (Python)
+  tron1_description/  robot_state_publisher + RViz
+  tron1_eval/         scenarios, runner, metrics, report (Python)
+  tron1_bringup/      launch files and configuration
+  third_party/        submodules: limxsdk-lowlevel, tron1-robot-description, tron1-rl-deploy-python
+docker/isaaclab/      separate Isaac Lab training image
+```
+
+## 1. Setup
+
+Host: Linux with [Docker Engine](https://docs.docker.com/engine/install/) and the [post-installation steps](https://docs.docker.com/engine/install/linux-postinstall/) (docker without sudo). Optional: VS Code with the Dev Containers extension; NVIDIA Container Toolkit for GPU.
+
+```bash
+git clone --recurse-submodules --shallow-submodules <this repo> tron1   # or: git submodule update --init --depth 1
+cd tron1
+./build.bash          # builds the image tron1:humble (ROS 2 Humble + all dependencies)
+```
+
+Everything is installed in the image (`.devcontainer/Dockerfile`): ROS packages, Pinocchio and proxsuite (apt), MuJoCo 3.17, **limxsdk 4.1.2** (pip wheel, the same version as the C++ library in `src/third_party/limxsdk-lowlevel`), ONNX Runtime 1.23.2 (C++ from NuGet in `/opt/onnxruntime`, Python from pip). The workspace folder is mounted into the container at the same path, so you edit on the host and build inside.
+
+## 2. Build (inside the container)
+
+```bash
+./run.bash            # interactive shell in a throw-away container (or VS Code: "Reopen in Container")
+./first_compile.bash  # first time: submodules, colcon build, unit tests
+colcon build          # afterwards (symlink-install and Release are the defaults, .colcon/defaults.yaml)
+source install/setup.bash
+```
+
+Unit tests: `colcon test --packages-select tron1_bridge tron1_control tron1_eval && colcon test-result --verbose`.
+`tron1_control/test/test_wheelfoot_policy` checks the C++ observation builder and policy against the LimX Python reference; regenerate its fixture with `python3 src/tron1_control/test/gen_reference.py`.
+
+## 3. Simulation
+
+```bash
+ros2 launch tron1_bringup sim.launch.py controller:=rl_policy            # official LimX policy
+ros2 launch tron1_bringup sim.launch.py controller:=lqr_wip teleop:=true rviz:=true
+```
+Or from the host: `CONTROLLER=lqr_wip ./run.bash sim`.
+
+Controllers: `pd_stand`, `rl_policy`, `lqr_wip`, `wbc_qp` (placeholder, does not balance), one YAML each in `src/tron1_bringup/config/controllers/`. Arguments: `viewer`, `rviz`, `teleop` (USB gamepad via `joy`; mapping in `config/teleop.yaml`), `composed` (bridge + controller in one process).
+
+Useful commands:
+```bash
+ros2 topic pub -r 20 /tron1/cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.5}}"
+ros2 service call /tron1/control/enable std_srvs/srv/SetBool "{data: false}"   # -> bridge damping
+ros2 service call /tron1_sim/reset std_srvs/srv/Trigger                         # robot back to start
+ros2 service call /tron1_sim/push tron1_msgs/srv/Push "{force: {x: 60.0}, duration: 0.2}"
+ros2 topic pub --once /tron1/estop std_msgs/msg/Empty                           # latched e-stop
+ros2 service call /tron1/bridge/reset std_srvs/srv/Trigger                      # clear it
+```
+The simulator runs on wall-clock time: if it cannot keep real time (slow machine, software rendering) wheel-foot balance degrades first; run with `viewer:=false` or a GPU.
+
+## 4. Evaluation
+
+```bash
+src/tron1_eval/run_eval.bash rl_policy lqr_wip     # or from the host: CONTROLLERS="rl_policy lqr_wip" ./run.bash eval
+```
+Each controller runs every scenario of `src/tron1_eval/config/scenarios.yaml` (velocity step and ramp, yaw step, pushes, mass / CoM / friction / motor-strength mismatch) at the same rate and through the same interface. Bags (MCAP) and metadata go to `eval_results/<controller>/<scenario>/` in the workspace; the report (`report.md`, `metrics.csv`, plots) to `eval_results/report/`. Single scenario: `ros2 launch tron1_bringup eval.launch.py controller:=lqr_wip only:=push_longitudinal viewer:=true`.
+
+## 5. Real robot
+
+Connect the computer to the robot's network so that `10.192.1.2` (SDK default) is reachable; the containers use host networking. Bring-up order (milestone 6): robot on a gantry, `pd_stand` first.
+
+```bash
+ros2 launch tron1_bringup real.launch.py controller:=pd_stand robot_ip:=10.192.1.2
+```
+- The bridge forwards commands only after the robot reports calibration OK, and sends damping until then and whenever commands stop (watchdog 20 ms).
+- Control starts **disabled**: gamepad L1+Y (see `config/teleop.yaml`) or `ros2 service call /tron1/control/enable std_srvs/srv/SetBool "{data: true}"`.
+- E-stop: robot remote **L1+X** (always active, in the bridge), gamepad L1+X, or `/tron1/estop`. Test both before anything else, then the watchdog (kill the controller: the robot must go limp).
+- `config/bridge_real.yaml` caps torques at 30 Nm (legs) / 15 Nm (wheels); raise step by step.
+- `rl_policy` on the robot: set `stand_duration: 1.0` (LimX default) in `config/controllers/rl_policy.yaml`.
+
+## 6. aarch64 (robot onboard computer)
+
+All dependencies exist for arm64 (ROS apt packages, limxsdk aarch64 wheel and C++ library, ONNX Runtime NuGet build, MuJoCo wheels). Build the image for arm64 on the host with buildx (QEMU emulation, slow) or natively on the board:
+```bash
+docker buildx build --platform linux/arm64 -t tron1:humble-arm64 \
+  --build-arg MYUID=$(id -u) --build-arg MYGID=$(id -g) --build-arg USER=$USER --build-arg PWDR=$PWD \
+  -f .devcontainer/Dockerfile .devcontainer
+```
+On the board, `./build.bash` works unchanged (the architecture is detected). Check first which OS and Docker version the onboard computer runs.
+
+## 7. Training our own policy (Isaac Lab)
+
+Isaac Lab is the supported training path: it is LimX's validated pipeline, and MuJoCo then stays an independent sim-to-sim check. Training in MuJoCo (MuJoCo Warp / Playground) is possible but less explored and **not tested here**: [docs/mujoco_training.md](docs/mujoco_training.md) lists what the policy must look like to run in this workspace and what has to be ported.
+
+Separate image, needs an RTX-class NVIDIA GPU (not the dev laptop):
+```bash
+docker compose -f docker/isaaclab/docker-compose.yml build
+docker compose -f docker/isaaclab/docker-compose.yml run --rm train
+# inside:
+${ISAACLAB_PATH}/isaaclab.sh -p scripts/rsl_rl/train.py --task Isaac-Limx-WF-Blind-Flat-v0 --num_envs 4096 --headless
+${ISAACLAB_PATH}/isaaclab.sh -p scripts/rsl_rl/play.py --task Isaac-Limx-WF-Blind-Flat-Play-v0   # exports ONNX
+```
+`play.py` writes `policy.onnx` and `encoder.onnx` to an `exported/` folder next to the checkpoint (under `docker/isaaclab/logs/`). To deploy: make a folder like `src/tron1_control/policies/wf_tron1a_isaaclab/` with the two ONNX files and a `params.yaml` in the LimX format (copy the official one and adjust if the training config changed), then point `policy_dir` in `config/controllers/rl_policy.yaml` (or a copy of it) to it. Validate sim-to-sim in MuJoCo with the evaluation before the real robot.
+
+## Licenses
+
+Upstream LimX code and models (submodules, the vendored official policy in `src/tron1_control/policies/`) are Apache-2.0. `tron1_sim` is based on tron1-mujoco-sim's `simulator.py`.

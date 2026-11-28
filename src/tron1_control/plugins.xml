@@ -1,0 +1,14 @@
+<library path="tron1_controllers">
+  <class type="tron1_control::PdStand" base_class_type="tron1_control::ControllerBase">
+    <description>Ramp the legs to a pose and hold it with PD; wheels damped.</description>
+  </class>
+  <class type="tron1_control::RlPolicy" base_class_type="tron1_control::ControllerBase">
+    <description>ONNX RL policy with the LimX wheel-foot observation and action conventions.</description>
+  </class>
+  <class type="tron1_control::LqrWip" base_class_type="tron1_control::ControllerBase">
+    <description>LQR on a wheeled inverted pendulum; legs held by PD.</description>
+  </class>
+  <class type="tron1_control::WbcQp" base_class_type="tron1_control::ControllerBase">
+    <description>Placeholder for whole-body control (Pinocchio + QP). Does not balance.</description>
+  </class>
+</library>

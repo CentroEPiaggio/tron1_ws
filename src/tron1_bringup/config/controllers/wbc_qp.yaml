@@ -1,0 +1,10 @@
+tron1_control:
+  ros__parameters:
+    controller: tron1_control::WbcQp
+    rate_hz: 500.0
+    joint_names: [abad_L_Joint, hip_L_Joint, knee_L_Joint, wheel_L_Joint,
+                  abad_R_Joint, hip_R_Joint, knee_R_Joint, wheel_R_Joint]
+    params:
+      urdf_file: package://robot_description/pointfoot/WF_TRON1A/urdf/robot.urdf
+      kp: 42.0
+      kd: 2.5
