@@ -26,8 +26,9 @@ docker/isaaclab/      separate Isaac Lab training image
 Host: Linux with [Docker Engine](https://docs.docker.com/engine/install/) and the [post-installation steps](https://docs.docker.com/engine/install/linux-postinstall/) (docker without sudo). Optional: VS Code with the Dev Containers extension; NVIDIA Container Toolkit for GPU.
 
 ```bash
-git clone --recurse-submodules --shallow-submodules <this repo> tron1   # or: git submodule update --init --depth 1
+git clone <this repo> tron1
 cd tron1
+git submodule update --init --depth 1   # not recursive: a nested copy of limxsdk-lowlevel breaks colcon
 ./build.bash          # builds the image tron1:humble (ROS 2 Humble + all dependencies)
 ```
 
