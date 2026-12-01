@@ -1,0 +1,8 @@
+# VS Code only (listed in devcontainer.json): name of the devcontainer and VS Code's folders.
+services:
+  dev:
+    container_name: tron1_code
+    volumes:
+      - /home/${USER}/.vscode:/home/${USER}/.vscode
+      - /home/${USER}/.vscode-server:/home/${USER}/.vscode-server
+      - /home/${USER}/.config/Code:/home/${USER}/.config/Code

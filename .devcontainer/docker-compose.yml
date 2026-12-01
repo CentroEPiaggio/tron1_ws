@@ -1,4 +1,5 @@
-# One image, four services: dev (devcontainer / interactive shell), sim, real, eval.
+# One image, four services: dev (interactive shell), sim, real, eval. VS Code adds
+# docker-compose.vscode.yml (devcontainer.json): container name tron1_code, VS Code folders.
 # The workspace folder is mounted at the same path as on the host; build inside the container
 # with `colcon build` (see README). GPU: add -f .devcontainer/docker-compose.nvidia.yml.
 x-common: &common
@@ -63,17 +64,6 @@ x-common: &common
 services:
   dev:
     <<: *common
-    container_name: tron1_code   # VS Code devcontainer (the terminal one is tron1_dev, run.bash -p)
-    volumes:
-      - /tmp/.X11-unix:/tmp/.X11-unix:rw
-      - /dev/dri:/dev/dri
-      - /dev/input:/dev/input
-      - ..:${PWD}
-      - /dev/shm:/dev/shm
-      # VS Code-related folders
-      - /home/${USER}/.vscode:/home/${USER}/.vscode
-      - /home/${USER}/.vscode-server:/home/${USER}/.vscode-server
-      - /home/${USER}/.config/Code:/home/${USER}/.config/Code
     command: [ "bash" ]
 
   sim:

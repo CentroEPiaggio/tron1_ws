@@ -54,7 +54,25 @@ All of them mount the workspace at the same path as on the host (edit on the hos
 
 - **After `./build.bash`** the running containers keep the old image: `./run.bash -r` recreates `tron1_dev` (`./run.bash -p` warns when it is on an old image), in VS Code run "Dev Containers: Rebuild Container". Throw-away containers always use the current image. Anything installed by hand inside a container (outside the workspace folder) is lost when it is recreated: put it in the Dockerfile.
 - **Do not `colcon build` in two containers at the same time**: they share `build/`, `install/` and `log/`.
-- **GPU**: `GPU=1 ./run.bash ...`. For `tron1_dev` it only counts when the container is created: `GPU=1 ./run.bash -r`. The VS Code container has no GPU (`devcontainer.json` uses only `docker-compose.yml`).
+- **GPU**: Intel and AMD GPUs work in every container (`/dev/dri` is mounted). NVIDIA needs the NVIDIA Container Toolkit and `docker-compose.nvidia.yml`: `GPU=1 ./run.bash ...`; for `tron1_dev` it only counts when the container is created, `GPU=1 ./run.bash -r`. The VS Code container has no NVIDIA GPU by default, see below.
+
+Compose files in `.devcontainer/`:
+
+| File | Content | Used by |
+|---|---|---|
+| `docker-compose.yml` | image, mounts, networking, real-time limits; services `dev`, `sim`, `real`, `eval` | everything (plain compose names the dev container e.g. `tron1-dev-1`) |
+| `docker-compose.vscode.yml` | `dev` only: container name `tron1_code`, VS Code folders (`~/.vscode`, `~/.vscode-server`, `~/.config/Code`) | VS Code (`dockerComposeFile` in `devcontainer.json`) |
+| `docker-compose.nvidia.yml` | NVIDIA GPU for `dev`, `sim`, `eval` | `GPU=1 ./run.bash`, or added by hand |
+
+**NVIDIA GPU in the VS Code container**: add the NVIDIA file to the list in `.devcontainer/devcontainer.json`, then "Dev Containers: Rebuild Container":
+```json
+"dockerComposeFile": ["docker-compose.yml", "docker-compose.vscode.yml", "docker-compose.nvidia.yml"],
+```
+The devcontainer then does not start on machines without the NVIDIA toolkit (e.g. the robot's onboard computer). To choose per machine instead, copy the configuration to `.devcontainer/gpu/devcontainer.json` with a different `"name"` (e.g. "TRON1 ROS2 Humble Dev (GPU)") and the paths relative to it:
+```json
+"dockerComposeFile": ["../docker-compose.yml", "../docker-compose.vscode.yml", "../docker-compose.nvidia.yml"],
+```
+"Reopen in Container" then asks which configuration to use. Both create `tron1_code`, so switching between them needs "Rebuild Container".
 
 ## 3. Build (inside a container)
 
