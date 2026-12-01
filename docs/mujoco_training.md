@@ -1,7 +1,7 @@
 # Training the RL policy in MuJoCo instead of Isaac Lab
 
 > **Status: not implemented, not tested.** The supported training path is Isaac Lab
-> (`docker/isaaclab/`, README section 7): LimX's validated pipeline, with MuJoCo kept as an
+> (`docker/isaaclab/`, README section 8): LimX's validated pipeline, with MuJoCo kept as an
 > independent sim-to-sim check. This page is a starting point for whoever wants to train in
 > MuJoCo instead: what the policy must look like to run in this workspace, which tools exist, and
 > what has to be ported. Tool facts were checked on 2026-11-28; re-check them before starting.

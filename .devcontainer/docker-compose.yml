@@ -63,7 +63,7 @@ x-common: &common
 services:
   dev:
     <<: *common
-    container_name: tron1_dev
+    container_name: tron1_code   # VS Code devcontainer (the terminal one is tron1_dev, run.bash -p)
     volumes:
       - /tmp/.X11-unix:/tmp/.X11-unix:rw
       - /dev/dri:/dev/dri
