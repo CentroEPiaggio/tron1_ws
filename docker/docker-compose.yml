@@ -1,7 +1,8 @@
-# One image, four services: dev (interactive shell), sim, real, eval. VS Code adds
-# docker-compose.vscode.yml (devcontainer.json): container name tron1_code, VS Code folders.
-# The workspace folder is mounted at the same path as on the host; build inside the container
-# with `colcon build` (see README). GPU: add -f .devcontainer/docker-compose.nvidia.yml.
+# One image, services: dev (interactive shell), dev-permanent (run.bash -p), sim, real, eval.
+# VS Code adds .devcontainer/docker-compose.vscode.yml (devcontainer.json): container name tron1_code.
+# The workspace folder (WS_DIR) is mounted at /workspace/<folder name>; build inside the container
+# with `colcon build` (see README). WS_DIR, WS_NAME, MYUID, ... come from docker/.env (env.bash).
+# GPU: add -f docker/docker-compose.nvidia.yml.
 x-common: &common
   image: tron1:humble
   build:
@@ -14,9 +15,11 @@ x-common: &common
       MYUID: "${MYUID}"
       MYGID: "${MYGID}"
       USER: "${USER}"
-      PWDR: "${PWD}"
-  env_file: .env
   shm_size: '1gb'
+
+  # tini as PID 1: forwards signals (fast docker stop) and reaps zombie processes
+  init: true
+  working_dir: /workspace/${WS_NAME}
 
   # Equivalent to --net=host: ROS 2 DDS discovery and the robot (10.192.1.2) reachable
   network_mode: host
@@ -24,7 +27,10 @@ x-common: &common
   environment:
     - DISPLAY=$DISPLAY
     - QT_X11_NO_MITSHM=1
-    - HISTFILE=${PWD}/.devcontainer/commandhistory/.bash_history
+    - WORKSPACE=/workspace/${WS_NAME}
+    - COLCON_DEFAULTS_FILE=/workspace/${WS_NAME}/.colcon/defaults.yaml
+    - INPUT_GID=${INPUT_GID}
+    - HISTFILE=/commandhistory/.bash_history
     - HISTFILESIZE=1000
     - HISTSIZE=1000
     - XDG_RUNTIME_DIR=/tmp/runtime-${USER}
@@ -38,13 +44,15 @@ x-common: &common
     - /dev/dri:/dev/dri
     # Gamepads for the ROS joy node
     - /dev/input:/dev/input
-    # Current folder (the workspace)
-    - ..:${PWD}
+    # The workspace
+    - ${WS_DIR}:/workspace/${WS_NAME}
+    # Command history (independent of the mounted workspace)
+    - ./commandhistory:/commandhistory
     # Shared memory
     - /dev/shm:/dev/shm
 
   # input devices (major 13) for the gamepad: allow the device class, and give the container
-  # user the host's numeric `input` group (written to .env by build.bash / devcontainer.json)
+  # user the host's numeric `input` group (written to .env by env.bash)
   device_cgroup_rules:
     - 'c 13:* rmw'
   group_add:
@@ -65,6 +73,13 @@ services:
   dev:
     <<: *common
     command: [ "bash" ]
+
+  # Permanent terminal container, see run.bash -p. A profile: a plain `compose up` ignores it.
+  dev-permanent:
+    <<: *common
+    container_name: tron1_dev
+    profiles: [ permanent ]
+    entrypoint: [ "sleep", "infinity" ]
 
   sim:
     <<: *common

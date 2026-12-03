@@ -3,7 +3,7 @@
 #   src/tron1_eval/run_eval.bash rl_policy lqr_wip      (from the workspace root, in the container)
 # OUTPUT_DIR (default eval_results/ in the workspace) collects bags, metrics and the report.
 set -e
-OUTPUT_DIR=${OUTPUT_DIR:-${WORKDIR:-$PWD}/eval_results}
+OUTPUT_DIR=${OUTPUT_DIR:-${WORKSPACE:-$PWD}/eval_results}
 for c in ${@:-rl_policy lqr_wip}; do
   ros2 launch tron1_bringup eval.launch.py controller:=$c output_dir:=$OUTPUT_DIR
 done

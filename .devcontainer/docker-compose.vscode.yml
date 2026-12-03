@@ -1,8 +1,7 @@
-# VS Code only (listed in devcontainer.json): name of the devcontainer and VS Code's folders.
+# VS Code only, added to ../docker/docker-compose.yml by devcontainer.json: name of the devcontainer, and VS Code's server folder
+# (reuses the server and the extensions, so no download at every start; works offline).
 services:
   dev:
     container_name: tron1_code
     volumes:
-      - /home/${USER}/.vscode:/home/${USER}/.vscode
       - /home/${USER}/.vscode-server:/home/${USER}/.vscode-server
-      - /home/${USER}/.config/Code:/home/${USER}/.config/Code

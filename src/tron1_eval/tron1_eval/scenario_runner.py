@@ -45,7 +45,7 @@ class Runner(Node):
         default_file = os.path.join(get_package_share_directory('tron1_eval'), 'config', 'scenarios.yaml')
         self.file = self.declare_parameter('scenarios_file', default_file).value
         self.controller = self.declare_parameter('controller', 'unknown').value
-        default_out = os.path.join(os.environ.get('WORKDIR', os.path.expanduser('~')), 'eval_results')
+        default_out = os.path.join(os.environ.get('WORKSPACE', os.path.expanduser('~')), 'eval_results')
         self.output_dir = self.declare_parameter('output_dir', default_out).value
         self.only = self.declare_parameter('only', '').value  # run a single scenario by name
 

@@ -19,7 +19,7 @@ find_package(Eigen3 REQUIRED)
 find_package(yaml-cpp REQUIRED)
 find_package(pinocchio REQUIRED)
 
-# ONNX Runtime C++ (prebuilt, see .devcontainer/Dockerfile).
+# ONNX Runtime C++ (prebuilt, see docker/Dockerfile).
 find_path(ONNXRUNTIME_INCLUDE_DIR onnxruntime_cxx_api.h HINTS $ENV{ONNXRUNTIME_ROOT}/include /opt/onnxruntime/include)
 find_library(ONNXRUNTIME_LIBRARY onnxruntime HINTS $ENV{ONNXRUNTIME_ROOT}/lib /opt/onnxruntime/lib)
 if(NOT ONNXRUNTIME_INCLUDE_DIR OR NOT ONNXRUNTIME_LIBRARY)

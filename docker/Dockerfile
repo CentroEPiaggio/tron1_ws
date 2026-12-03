@@ -91,8 +91,6 @@ ENV ONNXRUNTIME_ROOT=/opt/onnxruntime
 ARG MYUID=1000
 ARG MYGID=1000
 ARG USER=docker
-ARG PWDR=/
-ENV WORKDIR=${PWDR}
 
 RUN OLD_USER=$(awk -v uid="$MYUID" -F ':' '$3==uid {print $1}' /etc/passwd) \
     && if [ -z "${OLD_USER}" ]; then \
@@ -143,22 +141,17 @@ RUN echo "" >> $HOME/.bashrc \
     && echo "export PS1='[\[\033[1;34m\]DOCKER\[\033[0m\]]${debian_chroot:+($debian_chroot)}\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\$ '" >> $HOME/.bashrc \
     && echo "source /opt/ros/humble/setup.bash" >> $HOME/.bashrc \
     && echo "source /usr/share/colcon_argcomplete/hook/colcon-argcomplete.bash" >> $HOME/.bashrc \
-    && echo "[ -f \"${PWDR}/install/setup.bash\" ] && source \"${PWDR}/install/setup.bash\"" >> $HOME/.bashrc \
+    && echo "[ -f \"\$WORKSPACE/install/setup.bash\" ] && source \"\$WORKSPACE/install/setup.bash\"" >> $HOME/.bashrc \
     && echo "export RCUTILS_COLORIZED_OUTPUT=1" >> $HOME/.bashrc \
-    && echo "export RCUTILS_CONSOLE_OUTPUT_FORMAT='[{severity} {time}] [{name}]: {message} ({function_name}() at {file_name}:{line_number})'" >> $HOME/.bashrc \
-    && echo "touch ${PWDR}/.devcontainer/commandhistory/.bash_history" >> $HOME/.bashrc \
-    && echo "chown -R $USER ${PWDR}/.devcontainer/commandhistory" >> $HOME/.bashrc
+    && echo "export RCUTILS_CONSOLE_OUTPUT_FORMAT='[{severity} {time}] [{name}]: {message} ({function_name}() at {file_name}:{line_number})'" >> $HOME/.bashrc
 
-# Change entrypoint to source ~/.bashrc and start in the workspace.
-# "$*" (not $@) so that compose commands with arguments reach bash -c as one string.
+# Entrypoint: run the command in an interactive shell (see entrypoint.sh). The workspace is mounted at
+# run time (compose: working_dir, WORKSPACE), nothing about the host is written into the image.
 COPY ./entrypoint.sh /entrypoint.sh
-RUN sudo chmod +x /entrypoint.sh ; sudo chown ${USER} /entrypoint.sh \
-    && echo "cd "${PWDR} >> /entrypoint.sh \
-    && echo 'exec bash -i -c "$*"' >> /entrypoint.sh
+RUN sudo chmod +x /entrypoint.sh ; sudo chown ${USER} /entrypoint.sh
 
 # Clean image
 RUN sudo apt clean && sudo rm -rf /var/lib/apt/lists/*
 
-ENV COLCON_DEFAULTS_FILE=${PWDR}/.colcon/defaults.yaml
 ENTRYPOINT ["/entrypoint.sh"]
 CMD ["bash"]

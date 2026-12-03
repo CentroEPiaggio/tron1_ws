@@ -79,7 +79,7 @@ def evaluate(run_dir):
 
 def main():
     root = sys.argv[1] if len(sys.argv) > 1 else os.path.join(
-        os.environ.get('WORKDIR', os.path.expanduser('~')), 'eval_results')
+        os.environ.get('WORKSPACE', os.path.expanduser('~')), 'eval_results')
     out = os.path.join(root, 'report')
     os.makedirs(out, exist_ok=True)
     controllers = sorted(d for d in os.listdir(root) if d != 'report' and os.path.isdir(os.path.join(root, d)))

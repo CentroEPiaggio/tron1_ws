@@ -24,7 +24,7 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('controller', default_value='rl_policy'),
         DeclareLaunchArgument('output_dir', default_value=os.path.join(
-            os.environ.get('WORKDIR', os.path.expanduser('~')), 'eval_results')),
+            os.environ.get('WORKSPACE', os.path.expanduser('~')), 'eval_results')),
         DeclareLaunchArgument('only', default_value='', description='run only this scenario'),
         DeclareLaunchArgument('scenarios_file', default_value=os.path.join(
             get_package_share_directory('tron1_eval'), 'config', 'scenarios.yaml')),

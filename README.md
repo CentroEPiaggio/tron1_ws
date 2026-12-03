@@ -32,7 +32,7 @@ git submodule update --init --depth 1   # not recursive: a nested copy of limxsd
 ./build.bash          # builds the image tron1:humble (ROS 2 Humble + all dependencies)
 ```
 
-Everything is installed in the image (`.devcontainer/Dockerfile`): ROS packages, Pinocchio and proxsuite (apt), MuJoCo 3.17, **limxsdk 4.1.2** (pip wheel, the same version as the C++ library in `src/third_party/limxsdk-lowlevel`), ONNX Runtime 1.23.2 (C++ from NuGet in `/opt/onnxruntime`, Python from pip). The workspace folder is mounted into the container at the same path, so you edit on the host and build inside.
+Everything is installed in the image (`docker/Dockerfile`): ROS packages, Pinocchio and proxsuite (apt), MuJoCo 3.17, **limxsdk 4.1.2** (pip wheel, the same version as the C++ library in `src/third_party/limxsdk-lowlevel`), ONNX Runtime 1.23.2 (C++ from NuGet in `/opt/onnxruntime`, Python from pip). The workspace folder is mounted into the container at `/workspace/<folder name>`, so you edit on the host and build inside.
 
 ## 2. Containers
 
@@ -41,36 +41,41 @@ You work inside containers of the `tron1:humble` image. There are three kinds:
 | Container | Start with | Lifetime | For |
 |---|---|---|---|
 | throw-away | `./run.bash [dev\|sim\|real\|eval]` | removed when the shell or launch exits | one-off shells, launching a service from the host |
-| terminal, `tron1_dev` | `./run.bash -p` | keeps running after you exit the shell (`docker stop tron1_dev`) | everyday work from host terminals |
+| terminal, `tron1_dev` | `./run.bash -p` | keeps running after you exit the shell, until `./stop.bash` | everyday work from host terminals |
 | VS Code, `tron1_code` | VS Code, "Reopen in Container" | stopped when the VS Code window closes | editing, IntelliSense, debugging |
 
 ```bash
-./run.bash -p         # terminal 1: shell in tron1_dev (created or started if needed)
+./run.bash -p         # terminal 1: shell in tron1_dev (created or started if needed); -r recreates it
 ./attach.bash         # terminal 2: another shell in the running one (tron1_dev or tron1_code)
 ./attach.bash -t      #   or explicitly tron1_dev; -c for tron1_code (needed when both run)
+./stop.bash           # stop tron1_dev; -d also removes it; -c: the VS Code one
 ```
+`run.bash` and `attach.bash` also take a command after `--` and work without a terminal (pipes, scripts): `./attach.bash -- ros2 topic list | grep tron1`, `./run.bash sim -- ros2 launch tron1_bringup sim.launch.py viewer:=false`.
 
-All of them mount the workspace at the same path as on the host (edit on the host, build and run inside), use host networking and the same `ROS_DOMAIN_ID` (nodes in one container see those in another), and share the bash history (`.devcontainer/commandhistory/`).
+All of them mount the workspace at `/workspace/<folder name>` (edit on the host, build and run inside), use host networking and the same `ROS_DOMAIN_ID` (nodes in one container see those in another), and share the bash history (`docker/commandhistory/`). Image, compose files and helper scripts are in `docker/`; `.devcontainer/` only has `devcontainer.json` and its compose override. The recipe is written down in general form in [docs/docker_workflow.md](docs/docker_workflow.md).
 
-- **After `./build.bash`** the running containers keep the old image: `./run.bash -r` recreates `tron1_dev` (`./run.bash -p` warns when it is on an old image), in VS Code run "Dev Containers: Rebuild Container". Throw-away containers always use the current image. Anything installed by hand inside a container (outside the workspace folder) is lost when it is recreated: put it in the Dockerfile.
+- **After `./build.bash`** the running containers keep the old image: `./run.bash -r` recreates `tron1_dev` (`./run.bash -p` warns when the image or the compose configuration is newer than the container), in VS Code run "Dev Containers: Rebuild Container". Throw-away containers always use the current image. Anything installed by hand inside a container (outside the workspace folder) is lost when it is recreated: put it in the Dockerfile.
+- **Build artifacts are valid inside the containers**, not on the host: `build/` and `install/` contain `/workspace/<folder name>` paths (do a clean `colcon build` once after moving the workspace or renaming its folder). Avoid spaces in the folder name.
 - **Do not `colcon build` in two containers at the same time**: they share `build/`, `install/` and `log/`.
 - **GPU**: Intel and AMD GPUs work in every container (`/dev/dri` is mounted). NVIDIA needs the NVIDIA Container Toolkit and `docker-compose.nvidia.yml`: `GPU=1 ./run.bash ...`; for `tron1_dev` it only counts when the container is created, `GPU=1 ./run.bash -r`. The VS Code container has no NVIDIA GPU by default, see below.
+- **VS Code settings**: host user settings apply in the container; project settings are in `.vscode/settings.json`; container-only ones go in `customizations.vscode.settings` of `devcontainer.json`. `~/.vscode-server` is mounted so the server and extensions are not downloaded at every start (works offline).
 
-Compose files in `.devcontainer/`:
+Files in `docker/` and `.devcontainer/`:
 
 | File | Content | Used by |
 |---|---|---|
-| `docker-compose.yml` | image, mounts, networking, real-time limits; services `dev`, `sim`, `real`, `eval` | everything (plain compose names the dev container e.g. `tron1-dev-1`) |
-| `docker-compose.vscode.yml` | `dev` only: container name `tron1_code`, VS Code folders (`~/.vscode`, `~/.vscode-server`, `~/.config/Code`) | VS Code (`dockerComposeFile` in `devcontainer.json`) |
-| `docker-compose.nvidia.yml` | NVIDIA GPU for `dev`, `sim`, `eval` | `GPU=1 ./run.bash`, or added by hand |
+| `docker-compose.yml` | image, mounts, networking, real-time limits; services `dev`, `dev-permanent`, `sim`, `real`, `eval` | everything (plain compose names the dev container e.g. `tron1-dev-1`) |
+| `.devcontainer/docker-compose.vscode.yml` | `dev` only: container name `tron1_code`, `~/.vscode-server` | VS Code (`dockerComposeFile` in `devcontainer.json`) |
+| `docker-compose.nvidia.yml` | NVIDIA GPU for `dev`, `dev-permanent`, `sim`, `eval` | `GPU=1 ./run.bash`, or added by hand |
+| `env.bash`, `utils.bash` | writes `docker/.env` (UID/GID, workspace); names and helpers shared by the scripts | `build.bash`, `run.bash`, `attach.bash`, `stop.bash`, `devcontainer.json` |
 
 **NVIDIA GPU in the VS Code container**: add the NVIDIA file to the list in `.devcontainer/devcontainer.json`, then "Dev Containers: Rebuild Container":
 ```json
-"dockerComposeFile": ["docker-compose.yml", "docker-compose.vscode.yml", "docker-compose.nvidia.yml"],
+"dockerComposeFile": ["../docker/docker-compose.yml", "docker-compose.vscode.yml", "../docker/docker-compose.nvidia.yml"],
 ```
-The devcontainer then does not start on machines without the NVIDIA toolkit (e.g. the robot's onboard computer). To choose per machine instead, copy the configuration to `.devcontainer/gpu/devcontainer.json` with a different `"name"` (e.g. "TRON1 ROS2 Humble Dev (GPU)") and the paths relative to it:
+The devcontainer then does not start on machines without the NVIDIA toolkit (e.g. the robot's onboard computer). To choose per machine instead, copy the configuration to `.devcontainer/gpu/devcontainer.json` with a different `"name"` (e.g. "TRON1 ROS2 Humble Dev (GPU)") and the paths one level up (`../../docker/...`):
 ```json
-"dockerComposeFile": ["../docker-compose.yml", "../docker-compose.vscode.yml", "../docker-compose.nvidia.yml"],
+"dockerComposeFile": ["../../docker/docker-compose.yml", "../docker-compose.vscode.yml", "../../docker/docker-compose.nvidia.yml"],
 ```
 "Reopen in Container" then asks which configuration to use. Both create `tron1_code`, so switching between them needs "Rebuild Container".
 
@@ -131,8 +136,8 @@ ros2 launch tron1_bringup real.launch.py controller:=pd_stand robot_ip:=10.192.1
 All dependencies exist for arm64 (ROS apt packages, limxsdk aarch64 wheel and C++ library, ONNX Runtime NuGet build, MuJoCo wheels). Build the image for arm64 on the host with buildx (QEMU emulation, slow) or natively on the board:
 ```bash
 docker buildx build --platform linux/arm64 -t tron1:humble-arm64 \
-  --build-arg MYUID=$(id -u) --build-arg MYGID=$(id -g) --build-arg USER=$USER --build-arg PWDR=$PWD \
-  -f .devcontainer/Dockerfile .devcontainer
+  --build-arg MYUID=$(id -u) --build-arg MYGID=$(id -g) --build-arg USER=$USER \
+  -f docker/Dockerfile docker
 ```
 On the board, `./build.bash` works unchanged (the architecture is detected). Check first which OS and Docker version the onboard computer runs.
 

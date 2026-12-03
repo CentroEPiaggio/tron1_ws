@@ -1,8 +1,8 @@
 build/
 install/
 log/
-.devcontainer/.env
-.devcontainer/commandhistory/.bash_history
+docker/.env
+docker/commandhistory/.bash_history
 __pycache__/
 docker/isaaclab/logs/
 eval_results/

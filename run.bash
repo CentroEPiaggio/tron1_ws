@@ -1,74 +1,62 @@
 #!/bin/bash
-# Run a service in a throw-away container: ./run.bash [-p|-r] [dev|sim|real|eval] (default dev).
-# Use CONTROLLER=..., ROBOT_IP=..., CONTROLLERS="..." to choose what the services launch,
-# and GPU=1 to add the NVIDIA override.
+# Start a container: ./run.bash [-p|-r] [dev|sim|real|eval] [-- command...]   (default: dev, a shell)
 #
-#   -p, --permanent  shell in the permanent terminal container `tron1_dev` (dev only): started if
-#                    stopped, created if missing, kept running after you exit the shell.
-#   -r, --refresh    recreate the permanent container (implies -p), e.g. after ./build.bash.
-# The VS Code devcontainer is a separate container, `tron1_code`. Both: ./attach.bash.
-
-NAME=tron1_dev
-IMAGE=tron1:humble
-YELLOW='\e[33m'; RED='\e[31m'; RESET='\e[0m'
+#   (none)           throw-away container, removed on exit
+#   -p, --permanent  shell in the permanent terminal container tron1_dev (dev only): created if
+#                    missing, started if stopped, kept running after the shell exits (./stop.bash)
+#   -r, --refresh    recreate the permanent container (implies -p), e.g. after ./build.bash
+#   -h, --help       this help
+#   -- command...    run this command instead of the default (shell, or the service's launch)
+#
+# Use CONTROLLER=..., ROBOT_IP=..., CONTROLLERS="..." to choose what the services launch, GPU=1 to add
+# the NVIDIA override. The VS Code devcontainer is a separate container, tron1_code. See ./attach.bash.
+source "$(dirname "$(readlink -f "$0")")/docker/utils.bash"
 
 PERMANENT=0
 REFRESH=0
 SERVICE=dev
 while [ $# -gt 0 ]; do
     case "$1" in
+        -h|--help) print_help "$0"; exit 0 ;;
         -p|--permanent) PERMANENT=1 ;;
         -r|--refresh) REFRESH=1 ;;
-        -*) echo -e "${RED}error: unknown option $1${RESET}" >&2; exit 1 ;;
+        --) shift; break ;;
+        -*) error "unknown option $1 (see --help)" ;;
         *) SERVICE=$1 ;;
     esac
     shift
 done
 if [ "$REFRESH" = "1" ] && [ "$PERMANENT" = "0" ]; then
-    echo -e "${YELLOW}warning: -r implies -p, $NAME will be a permanent container (docker stop $NAME to stop it)${RESET}"
+    warn "-r implies -p: $NAME_TERMINAL becomes a permanent container (./stop.bash to stop it)"
     PERMANENT=1
 fi
 
-export MYUID=$(id -u)
-export MYGID=$(id -g)
-
-# Allow local containers to open windows on the X server (MuJoCo viewer, RViz).
-# On Wayland this is XWayland's X server (DISPLAY is set by the session).
-if command -v xhost > /dev/null; then
-    xhost +local: > /dev/null
-else
-    echo "warning: xhost not found, GUI windows will not open (Arch: sudo pacman -S xorg-xhost)"
-fi
-
-COMPOSE="docker compose --project-name tron1 -f .devcontainer/docker-compose.yml"
-[ "${GPU:-0}" = "1" ] && COMPOSE="$COMPOSE -f .devcontainer/docker-compose.nvidia.yml"
+require_image
+"$DOCKER_DIR/env.bash"
+allow_x11
 
 if [ "$PERMANENT" = "0" ]; then
-    $COMPOSE run --rm "$SERVICE"
-    exit
+    NOTTY=(); [ -t 0 ] || NOTTY=(-T)
+    dc run --rm "${NOTTY[@]}" "$SERVICE" "$@"
+    exit $?
 fi
 
-if [ "$SERVICE" != "dev" ]; then
-    echo -e "${RED}error: --permanent is only available for the dev service${RESET}" >&2
-    exit 1
-fi
+[ "$SERVICE" = "dev" ] || error "--permanent is only available for the dev service"
 
-EXISTS=$(docker ps -aq --filter "name=^${NAME}$")
-if [ -n "$EXISTS" ] && [ "$REFRESH" = "1" ]; then
-    docker rm -f "$NAME" > /dev/null || exit 1
-    EXISTS=
-fi
-
-if [ -z "$EXISTS" ]; then
-    # `sleep infinity` keeps the container alive between shells (the default command is bash).
-    $COMPOSE run -d --name "$NAME" --entrypoint sleep dev infinity > /dev/null || exit 1
-    echo "created permanent container $NAME"
+if [ "$REFRESH" = "1" ]; then
+    UP=(up -d --force-recreate dev-permanent)
 else
-    if [ "$(docker inspect -f '{{.Image}}' "$NAME")" != "$(docker image inspect -f '{{.Id}}' "$IMAGE")" ]; then
-        echo -e "${YELLOW}warning: $NAME runs an older $IMAGE image, ./run.bash -r to recreate it${RESET}"
-    fi
-    if [ "$(docker inspect -f '{{.State.Running}}' "$NAME")" != "true" ]; then
-        docker start "$NAME" > /dev/null || exit 1
-    fi
+    UP=(up -d --no-recreate dev-permanent)
 fi
-docker exec -it "$NAME" /entrypoint.sh bash
+OUT=$(dc "${UP[@]}" 2>&1) || { echo "$OUT" >&2; error "could not start $NAME_TERMINAL"; }
+
+# Warn (never force: a working permanent container stays) when it is out of date.
+if [ "$(docker inspect -f '{{.Image}}' "$NAME_TERMINAL")" != "$(docker image inspect -f '{{.Id}}' "$IMAGE")" ]; then
+    warn "$NAME_TERMINAL runs an older $IMAGE image, ./run.bash -r to recreate it"
+fi
+if [ "$(docker inspect -f '{{index .Config.Labels "com.docker.compose.config-hash"}}' "$NAME_TERMINAL")" \
+     != "$(dc --profile permanent config --hash dev-permanent | awk '{print $2}')" ]; then
+    warn "the compose configuration changed since $NAME_TERMINAL was created, ./run.bash -r to recreate it"
+fi
+
+docker exec $TTY_FLAGS "$NAME_TERMINAL" /entrypoint.sh "${@:-bash}"

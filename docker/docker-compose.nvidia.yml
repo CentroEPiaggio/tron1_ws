@@ -1,5 +1,5 @@
 # Optional NVIDIA GPU (needs the NVIDIA Container Toolkit on the host):
-#   docker compose -f .devcontainer/docker-compose.yml -f .devcontainer/docker-compose.nvidia.yml run --rm sim
+#   docker compose -f docker/docker-compose.yml -f docker/docker-compose.nvidia.yml run --rm sim   (or GPU=1 ./run.bash sim)
 x-gpu: &gpu
   environment:
     - NVIDIA_VISIBLE_DEVICES=all
@@ -14,5 +14,6 @@ x-gpu: &gpu
 
 services:
   dev: *gpu
+  dev-permanent: *gpu
   sim: *gpu
   eval: *gpu
