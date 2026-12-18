@@ -1,6 +1,8 @@
 # Using Thunder Dynamics for the robot model (instead of Pinocchio)
 
-> **Status: plan, not implemented.** Notes from 2026-11-28. Thunder facts were checked on the
+> **Status (2026-12-18): the model is in, no controller uses it yet.** `tron1_model` (generated, tested against Pinocchio) and our `tron1_description` were ported from the Gazebo workspace; see their READMEs. The rest of this note is the plan of 2026-11-28.
+>
+> Notes from 2026-11-28. Thunder facts were checked on the
 > CentroEPiaggio/thunder_dynamics repository that day (`main` @ `ed2c5ad`, `feature/gs/floating`
 > @ `fe977fd`); re-check them before starting.
 

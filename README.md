@@ -14,7 +14,9 @@ src/
   tron1_control/      controller host + plugins pd_stand, rl_policy, lqr_wip, wbc_qp (C++)
   tron1_sim/          MuJoCo behind the limxsdk simulator interface, push/mismatch hooks (Python)
   tron1_planning/     teleop (Python)
-  tron1_description/  robot_state_publisher + RViz
+  tron1_description/  URDF/xacro (torus tyres), robot_state_publisher + RViz
+  tron1_model/        thunder model of the robot, generated C++ (dynamics, wheel contacts, linearisation)
+  tron1_gazebo/       placeholder for a Gazebo simulator package (empty, ignored by colcon)
   tron1_eval/         scenarios, runner, metrics, report (Python)
   tron1_bringup/      launch files and configuration
   third_party/        submodules: limxsdk-lowlevel, tron1-robot-description, tron1-rl-deploy-python

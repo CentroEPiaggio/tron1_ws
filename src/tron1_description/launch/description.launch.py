@@ -1,36 +1,26 @@
 """robot_state_publisher on /tron1/joint_states, optionally RViz.
 
-The URDF and meshes come from the upstream package `robot_description`
-(src/third_party/tron1-robot-description), whose mesh paths use package://robot_description.
+The URDF is the expansion of urdf/tron1.urdf.xacro (meshes from the upstream package robot_description).
 """
-import os
-
-from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, OpaqueFunction
+from launch.actions import DeclareLaunchArgument
 from launch.conditions import IfCondition
-from launch.substitutions import LaunchConfiguration
+from launch.substitutions import Command, LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
-
-
-def nodes(context):
-    robot_type = LaunchConfiguration('robot_type').perform(context)
-    urdf = os.path.join(get_package_share_directory('robot_description'), 'pointfoot', robot_type, 'urdf', 'robot.urdf')
-    with open(urdf) as f:
-        description = f.read()
-    rviz_cfg = os.path.join(get_package_share_directory('tron1_description'), 'rviz', 'tron1.rviz')
-    return [
-        Node(package='robot_state_publisher', executable='robot_state_publisher',
-             parameters=[{'robot_description': description}],
-             remappings=[('/joint_states', '/tron1/joint_states')]),
-        Node(package='rviz2', executable='rviz2', arguments=['-d', rviz_cfg],
-             condition=IfCondition(LaunchConfiguration('rviz'))),
-    ]
+from launch_ros.parameter_descriptions import ParameterValue
+from launch_ros.substitutions import FindPackageShare
 
 
 def generate_launch_description():
+    pkg = FindPackageShare('tron1_description')
+    description = ParameterValue(
+        Command(['xacro ', PathJoinSubstitution([pkg, 'urdf', 'tron1.urdf.xacro'])]), value_type=str)
     return LaunchDescription([
-        DeclareLaunchArgument('robot_type', default_value='WF_TRON1A'),
         DeclareLaunchArgument('rviz', default_value='true'),
-        OpaqueFunction(function=nodes),
+        Node(package='robot_state_publisher', executable='robot_state_publisher',
+             parameters=[{'robot_description': description}],
+             remappings=[('/joint_states', '/tron1/joint_states')]),
+        Node(package='rviz2', executable='rviz2',
+             arguments=['-d', PathJoinSubstitution([pkg, 'rviz', 'tron1.rviz'])],
+             condition=IfCondition(LaunchConfiguration('rviz'))),
     ])

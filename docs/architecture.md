@@ -29,7 +29,9 @@ ROS 2 Jazzy (Ubuntu 24.04, Python 3.12); Humble can be chosen instead (README, "
 | `tron1_control` | C++ | controller host component + plugins; `WheelfootPolicy` and WIP model (ROS-free, unit-tested) |
 | `tron1_sim` | Python | MuJoCo on the limxsdk simulator interface, push / mismatch / ground truth |
 | `tron1_planning` | Python | teleop: Joy -> cmd_vel, body_ref, enable, e-stop |
-| `tron1_description` | launch | robot_state_publisher + RViz, URDF/meshes from upstream `robot_description` |
+| `tron1_description` | xacro, launch | our URDF/xacro (torus tyres; meshes from upstream `robot_description`), robot_state_publisher + RViz |
+| `tron1_model` | C++ | thunder model, generated from `tron1_description` and `config/tron1.yaml`; tested against Pinocchio |
+| `tron1_gazebo` | | placeholder for a Gazebo simulator package, empty |
 | `tron1_eval` | Python | scenarios, runner (records MCAP), metrics, report |
 | `tron1_bringup` | launch | `sim`, `real`, `eval` launch files; one YAML per controller |
 | `third_party/*` | | git submodules: `limxsdk_lowlevel`, `robot_description`, tron1-rl-deploy-python (reference only) |

@@ -1,0 +1,19 @@
+pipeline:
+  loaders: [urdf_loader, floating_loader]
+  builders: [kin_builder, dyn_builder, contact_builder, lin_builder]
+  generators: [robot_generator]
+urdf_loader:
+  urdf_path: tron1.urdf
+  base_link: base_Link
+  gravity: {value: [0, 0, -9.81]}
+floating_loader:
+  base: base_Link
+  twist: body
+kin_builder:
+  compute_derivatives: true
+contact_builder:
+  wheels: [{frame: wheel_L_Link, radius: 0.1298, axis: [0, 1, 0], crown_radius: 0.023, offset: 0.0077}, {frame: wheel_R_Link, radius: 0.1298, axis: [0, 1, 0], crown_radius: 0.023, offset: -0.0077}]
+robot_generator:
+  gen_robot: true
+  gen_python: false
+config_path: /home/thunder_dev/thunder_work/tron1_model/tron1.yaml
