@@ -1,6 +1,6 @@
 // For format details, see https://aka.ms/devcontainer.json. Image, compose and scripts are in docker/.
 {
-	"name": "TRON1 ROS2 Humble Dev",
+	"name": "TRON1 ROS2 Jazzy Dev",
 	// On the host, from the workspace root: .env for compose, VS Code's server folder (else Docker creates it as root), X11.
 	"initializeCommand": "docker/env.bash && mkdir -p ~/.vscode-server && (xhost +local: > /dev/null 2>&1 || true)",
 	"dockerComposeFile": ["../docker/docker-compose.yml", "docker-compose.vscode.yml"],

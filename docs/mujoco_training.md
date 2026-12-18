@@ -66,4 +66,4 @@ Main pieces of work:
 
 ## Environment
 
-Playground needs Python >= 3.12, the ROS Humble image has 3.10: use a separate image or venv, as for Isaac Lab. A `docker/mujoco_training/` image (CUDA base + `uv`, following Playground's install instructions for CUDA 12 or 13) would mirror `docker/isaaclab/`; it has not been written.
+Playground needs Python >= 3.12. The ROS Jazzy image has 3.12, but Playground brings JAX and CUDA: use a separate image or venv, as for Isaac Lab. A `docker/mujoco_training/` image (CUDA base + `uv`, following Playground's install instructions for CUDA 12 or 13) would mirror `docker/isaaclab/`; it has not been written.

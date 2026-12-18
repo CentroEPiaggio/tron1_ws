@@ -1,9 +1,11 @@
-# TRON1 workspace image (ROS 2 Humble). Structure from GiorgioSimonini/docker_ws (ros2_flexiv).
-# Change the base image and tag in docker-compose.yml, not here!
+# TRON1 workspace image (ROS 2, Jazzy by default). Structure from GiorgioSimonini/docker_ws (ros2_flexiv).
+# Choose the base image and the ROS distribution in docker-compose.yml, not here!
 ARG BASE_IMAGE=ros
-ARG BASE_TAG=humble-ros-base
+ARG ROS_DISTRO=jazzy
 
-FROM ${BASE_IMAGE}:${BASE_TAG}
+FROM ${BASE_IMAGE}:${ROS_DISTRO}-ros-base
+# An ARG before FROM is not visible after it: declare it again to use it below.
+ARG ROS_DISTRO
 
 # Set by buildx/compose: amd64 or arm64 (robot onboard computer).
 ARG TARGETARCH
@@ -12,7 +14,7 @@ ARG TARGETARCH
 ENV DEBIAN_FRONTEND=noninteractive \
     LANG=C.UTF-8 \
     LC_ALL=C.UTF-8 \
-    ROS_DISTRO=humble
+    ROS_DISTRO=${ROS_DISTRO}
 
 # Essential packages, build tools, and the system libraries for the MuJoCo viewer (GLFW/X11)
 RUN apt update && apt install --no-install-recommends -qqy \
@@ -52,22 +54,24 @@ RUN apt update && apt install --no-install-recommends -qqy \
 RUN apt update && apt install -y --no-install-recommends \
     python3-colcon-argcomplete \
     python3-colcon-common-extensions \
-    ros-humble-rclcpp-components \
-    ros-humble-pluginlib \
-    ros-humble-ament-cmake-gtest \
-    ros-humble-robot-state-publisher \
-    ros-humble-xacro \
-    ros-humble-rviz2 \
-    ros-humble-joy \
-    ros-humble-rosbag2-storage-mcap \
-    ros-humble-pinocchio \
-    ros-humble-proxsuite
+    ros-${ROS_DISTRO}-rclcpp-components \
+    ros-${ROS_DISTRO}-pluginlib \
+    ros-${ROS_DISTRO}-ament-cmake-gtest \
+    ros-${ROS_DISTRO}-robot-state-publisher \
+    ros-${ROS_DISTRO}-xacro \
+    ros-${ROS_DISTRO}-rviz2 \
+    ros-${ROS_DISTRO}-joy \
+    ros-${ROS_DISTRO}-rosbag2-storage-mcap \
+    ros-${ROS_DISTRO}-pinocchio \
+    ros-${ROS_DISTRO}-proxsuite
 
 # Python packages: MuJoCo, the limxsdk wheel (same version as the C++ library in
-# src/third_party/limxsdk-lowlevel; abi3, so it imports on Python 3.10), and ONNX Runtime
+# src/third_party/limxsdk-lowlevel; abi3, so it imports on Python 3.10 and 3.12), and ONNX Runtime
 # (Python, only to regenerate the observation-builder test fixture). numpy<2 keeps the apt
-# ROS Python packages working.
-RUN pip3 install --no-cache-dir \
+# ROS Python packages working. Into the system Python (PEP 668 override): a venv would not be
+# seen by the ROS nodes, whose scripts start with #!/usr/bin/python3. The override as a variable,
+# not --break-system-packages: Humble's pip 22 does not know that option, and ignores the variable.
+RUN PIP_BREAK_SYSTEM_PACKAGES=1 pip3 install --no-cache-dir \
     "numpy<2" \
     mujoco==3.17.0 \
     limxsdk==4.1.2 \
@@ -139,7 +143,7 @@ ENV HOME=/home/${USER}
 RUN echo "" >> $HOME/.bashrc \
     && echo "## ROS ##" >> ~/.bashrc \
     && echo "export PS1='[\[\033[1;34m\]DOCKER\[\033[0m\]]${debian_chroot:+($debian_chroot)}\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\$ '" >> $HOME/.bashrc \
-    && echo "source /opt/ros/humble/setup.bash" >> $HOME/.bashrc \
+    && echo "source /opt/ros/${ROS_DISTRO}/setup.bash" >> $HOME/.bashrc \
     && echo "source /usr/share/colcon_argcomplete/hook/colcon-argcomplete.bash" >> $HOME/.bashrc \
     && echo "[ -f \"\$WORKSPACE/install/setup.bash\" ] && source \"\$WORKSPACE/install/setup.bash\"" >> $HOME/.bashrc \
     && echo "export RCUTILS_COLORIZED_OUTPUT=1" >> $HOME/.bashrc \

@@ -7,7 +7,7 @@
 		{
 			"label": "build",
 			"type": "shell",
-			"command": "source /opt/ros/humble/setup.bash && colcon build && python3 .vscode/merge_compile_commands.py",
+			"command": "source /opt/ros/$ROS_DISTRO/setup.bash && colcon build && python3 .vscode/merge_compile_commands.py",
 			"options": { "cwd": "${workspaceFolder}", "shell": { "executable": "bash", "args": ["-c"] } },
 			"problemMatcher": ["$gcc"],
 			"group": { "kind": "build", "isDefault": true }
@@ -15,7 +15,7 @@
 		{
 			"label": "build_debug",
 			"type": "shell",
-			"command": "source /opt/ros/humble/setup.bash && colcon build --cmake-args -DCMAKE_BUILD_TYPE=Debug -DEXAMPLE=OFF -DCMAKE_EXPORT_COMPILE_COMMANDS=ON && python3 .vscode/merge_compile_commands.py",
+			"command": "source /opt/ros/$ROS_DISTRO/setup.bash && colcon build --cmake-args -DCMAKE_BUILD_TYPE=Debug -DEXAMPLE=OFF -DCMAKE_EXPORT_COMPILE_COMMANDS=ON && python3 .vscode/merge_compile_commands.py",
 			"options": { "cwd": "${workspaceFolder}", "shell": { "executable": "bash", "args": ["-c"] } },
 			"problemMatcher": ["$gcc"],
 			"group": "build"

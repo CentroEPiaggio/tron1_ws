@@ -2,7 +2,7 @@
 
 # ---- project names -----------------------------------------------------------------------------
 PROJ=tron1
-IMAGE=tron1:humble
+IMAGE=tron1:jazzy           # the image tag in docker-compose.yml
 NAME_TERMINAL=${PROJ}_dev    # permanent terminal container (run.bash -p), service dev-permanent
 NAME_CODE=${PROJ}_code       # VS Code devcontainer (.devcontainer/docker-compose.vscode.yml)
 # ------------------------------------------------------------------------------------------------

@@ -3,15 +3,17 @@
 # The workspace folder (WS_DIR) is mounted at /workspace/<folder name>; build inside the container
 # with `colcon build` (see README). WS_DIR, WS_NAME, MYUID, ... come from docker/.env (env.bash).
 # GPU: add -f docker/docker-compose.nvidia.yml.
+# ROS distribution: Jazzy. For Humble set ROS_DISTRO below and the image tag to humble, here and in
+# docker/utils.bash (README, "ROS distribution").
 x-common: &common
-  image: tron1:humble
+  image: tron1:jazzy
   build:
     context: .
     dockerfile: Dockerfile
     args:
       # These pass through your host environment for matching UID/GID
       BASE_IMAGE: ros
-      BASE_TAG: humble-ros-base
+      ROS_DISTRO: jazzy
       MYUID: "${MYUID}"
       MYGID: "${MYGID}"
       USER: "${USER}"

@@ -13,8 +13,8 @@ What the workspace relies on, read from the sources. Versions studied on 2026-11
 
 ## Packages and platforms
 
-- **C++**: prebuilt `lib/{amd64,aarch64,arm32}/liblimxsdk_lowlevel.so` + headers in `include/limxsdk/`. The repo's `CMakeLists.txt` builds as a ROS 2 ament package named `limxsdk_lowlevel` (`ament_export_libraries(limxsdk_lowlevel)`), so `find_package(limxsdk_lowlevel)` + `ament_target_dependencies(... limxsdk_lowlevel)` works (as in tron1-rl-deploy-ros2). It also builds examples unless `-DEXAMPLE=OFF`. Needs glibc >= 2.29 (Ubuntu 22.04 has 2.35).
-- **Python**: wheel `limxsdk-4.1.2-cp38-abi3-manylinux_2_29_{x86_64,aarch64}.whl` (also on PyPI). It is abi3 and the extension does not link libpython, so it imports on Python 3.10 (Humble). The older 3.4.2 wheel pinned by tron1-mujoco-sim's submodule was a CPython 3.8-only build.
+- **C++**: prebuilt `lib/{amd64,aarch64,arm32}/liblimxsdk_lowlevel.so` + headers in `include/limxsdk/`. The repo's `CMakeLists.txt` builds as a ROS 2 ament package named `limxsdk_lowlevel` (`ament_export_libraries(limxsdk_lowlevel)`), so `find_package(limxsdk_lowlevel)` + `ament_target_dependencies(... limxsdk_lowlevel)` works (as in tron1-rl-deploy-ros2). It also builds examples unless `-DEXAMPLE=OFF`. Needs glibc >= 2.29 (Ubuntu 24.04 has 2.39).
+- **Python**: wheel `limxsdk-4.1.2-cp38-abi3-manylinux_2_29_{x86_64,aarch64}.whl` (also on PyPI). It is abi3 and the extension does not link libpython, so it imports on Python 3.12 (Jazzy; checked 2026-12-18, and before on 3.10 with Humble). The older 3.4.2 wheel pinned by tron1-mujoco-sim's submodule was a CPython 3.8-only build.
 
 ## Initialisation
 

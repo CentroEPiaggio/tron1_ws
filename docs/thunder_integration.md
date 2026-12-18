@@ -12,7 +12,7 @@ under development (linearized system, precise wheel contacts) in the controllers
 
 ## What Thunder offers today
 
-- **Generated library**: CasADi-generated C code (`<robot>_gen.cpp/.h`) plus a C++ wrapper (`thunder_<robot>.cpp/.h`). Its CMake template links only **Eigen** and **yaml-cpp** (C++14), both already available in ROS 2 Humble. Portable C code: compiles the same on x86_64 and aarch64.
+- **Generated library**: CasADi-generated C code (`<robot>_gen.cpp/.h`) plus a C++ wrapper (`thunder_<robot>.cpp/.h`). Its CMake template links only **Eigen** and **yaml-cpp** (C++14), both already available in ROS 2 Jazzy. Portable C code: compiles the same on x86_64 and aarch64.
 - **Branched robots** (two legs from one base): tree kinematics on `main`, with a test (`tests/cpp/test_tree_kinematics.cpp`).
 - **Floating base**: only on `feature/gs/floating`, with a biped-tree fixture and floating-base tests compared against Pinocchio (`tests/python/test_floating_base.py`). TRON1 depends on that branch until it is merged.
 - URDF loader on `main` (`urdf_loader`); the TRON1 URDF is `src/third_party/tron1-robot-description/pointfoot/WF_TRON1A/urdf/robot.urdf`.
@@ -32,7 +32,7 @@ under development (linearized system, precise wheel contacts) in the controllers
    - Do **not** mark it `shallow = true` like the LimX submodules: it is developed in place.
    - Workflow: the submodule checks out a detached commit, so switch to the branch before working in it; commit and push inside the submodule first, then commit the new pointer in the workspace.
 
-4. **yaml-cpp version.** Thunder's generated `CMakeLists.txt` template requires yaml-cpp >= 0.8 and otherwise downloads it from GitHub with `FetchContent` during the build. Ubuntu 22.04 (Humble) ships 0.7, so every build would fetch from the network, and an offline build on the robot fails. Either relax the requirement in the template, or (recommended anyway) build the generated sources with `tron1_model`'s own CMake.
+4. **yaml-cpp version.** Thunder's generated `CMakeLists.txt` template requires yaml-cpp >= 0.8 and otherwise downloads it from GitHub with `FetchContent` during the build. Ubuntu 24.04 (Jazzy) ships 0.8.0, so this is met; on Ubuntu 22.04 (Humble, 0.7, still selectable, see the README) every build fetches it from the network and an offline build fails. Building the generated sources with `tron1_model`'s own CMake is still recommended.
 
 5. **Cross-check against Pinocchio.** Keep Pinocchio in the dev image for tests only and compare the generated model on random configurations (mass matrix, CoM, Jacobians, gravity terms). Note that the MuJoCo MJCF and the URDF differ slightly (base mass 9.595 kg in the MJCF vs 9.585 kg + 0.010 kg IMU link in the URDF).
 

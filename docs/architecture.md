@@ -17,7 +17,7 @@
      backend sim: tron1_sim (MuJoCo, 1 kHz PD)  or  backend real: TRON1 at 10.192.1.2
 ```
 
-ROS 2 Humble (Ubuntu 22.04, Python 3.10). C++ (ament_cmake) for bridge and control, Python
+ROS 2 Jazzy (Ubuntu 24.04, Python 3.12); Humble can be chosen instead (README, "ROS distribution"). C++ (ament_cmake) for bridge and control, Python
 (ament_python) for simulator, planning and evaluation.
 
 ## Packages
