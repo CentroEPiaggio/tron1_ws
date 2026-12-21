@@ -21,10 +21,10 @@ colcon test --packages-select tron1_sim    # fails if models/tron1.xml is stale
   - the contact settings.
 - The values are those of LimX's MJCF (`robot_description`, `pointfoot/WF_TRON1A/xml/robot.xml`), except the contact margin (below).
 - Joint ranges and torque limits (±80 N m legs, ±40 N m wheels) come from the URDF.
-- **Tyres:** the collision of each tyre is the 25 coaxial disks of the URDF, which approximate the torus of the model ([tron1_description](../tron1_description/README.md#tyre-collision)). LimX's MJCF has one thin cylinder of radius 0.127 m instead.
+- **Tyres:** the collision of each tyre is the 25 coaxial disks of the URDF, which approximate the torus of the model ([tron1_description](../tron1_description/README.md#tyre-collision)). LimX's MJCF has one thin cylinder of radius 0.127 m instead. The tyre shape matters for `rl_policy`, which was trained on LimX's cylinder: on our model it tracks worse after a lateral push and when turning in place (push_lateral vel_rmse 0.030 → 0.058 m/s); with LimX's cylinder put into our model it gives back its old results (eval of 2026-12-21, `design/single_workspace_plan.md`, S3.5). `lqr_wip` is not affected.
 - **Meshes:** the file names them without a folder; they are in the `robot_description` package. Load the model with `tron1_sim.mjcf.load_model(path)`, which sets the folder. A plain `MjModel.from_xml_path` does not find them.
 - **Viewer:** the visual meshes are in group 1. The collision shapes are in group 3, hidden by default; press 3 in the viewer to show them.
-- **Which model runs (2026-12-20):** `sim_node` still loads LimX's `robot.xml` by default (parameter `model_path`). The switch to `models/tron1.xml` is the next step of the porting (`design/single_workspace_plan.md`, S3.5).
+- **Which model runs (2026-12-21):** `sim_node` loads `models/tron1.xml` by default. LimX's model can still be run, with the parameter `model_path` or the launch argument of the same name: `ros2 launch tron1_bringup sim.launch.py model_path:=$(ros2 pkg prefix robot_description)/share/robot_description/pointfoot/WF_TRON1A/xml/robot.xml` (the same for `eval.launch.py`).
 
 The physics of this model is checked by `check_sim` and `check_wheels` of [tron1_eval](../tron1_eval/README.md#model-checks).
 
@@ -50,4 +50,4 @@ Gap and contact point differ by about 0.1 mm because the 25 disks approximate th
 
 With margin 0 the contact point is 0.14 mm below the ground: that is the soft penetration under the robot's weight. Both checks pass.
 
-**Choice (Giorgio, 2026-12-20):** margin 0 (`config/mjcf.yaml`). LimX's own model, still the default of `sim_node`, keeps its 1 mm. With it the wheels of the current baseline also stand about 2 mm higher than their 0.127 m radius. LimX does not document why it uses a margin.
+**Choice (Giorgio, 2026-12-20):** margin 0 (`config/mjcf.yaml`). LimX's own model keeps its 1 mm. With it the wheels of the evaluations made on that model (before 2026-12-21) also stand about 2 mm higher than their 0.127 m radius. LimX does not document why it uses a margin.

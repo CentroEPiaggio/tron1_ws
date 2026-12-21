@@ -5,7 +5,7 @@ tron1_control:
     joint_names: [abad_L_Joint, hip_L_Joint, knee_L_Joint, wheel_L_Joint,
                   abad_R_Joint, hip_R_Joint, knee_R_Joint, wheel_R_Joint]
     params:
-      urdf_file: package://robot_description/pointfoot/WF_TRON1A/urdf/robot.urdf
+      urdf_file: package://tron1_description/urdf/tron1.urdf
       joint_names: [abad_L_Joint, hip_L_Joint, knee_L_Joint, wheel_L_Joint,
                     abad_R_Joint, hip_R_Joint, knee_R_Joint, wheel_R_Joint]
       leg_pose: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
@@ -13,7 +13,7 @@ tron1_control:
       leg_kp: 150.0
       leg_kd: 4.0
       ramp_duration: 1.0
-      wheel_radius: 0.127                  # MJCF/URDF wheel collision cylinder
+      wheel_radius: 0.1298                 # tyre torus at zero tilt (tron1_description)
       # [integral of v error, theta, theta_dot, v error]. A heavier integral (10) balances nominally
       # but falls with a 3 cm base CoM offset in MuJoCo (2026-11-28 eval).
       q_pitch: [1.0, 100.0, 1.0, 10.0]

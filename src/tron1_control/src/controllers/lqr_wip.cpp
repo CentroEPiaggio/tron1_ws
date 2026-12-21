@@ -18,13 +18,13 @@ public:
   {
     dt_ = dt;
     const auto urdf = resolvePath(node.declare_parameter<std::string>(
-      prefix + "urdf_file", "package://robot_description/pointfoot/WF_TRON1A/urdf/robot.urdf"));
+      prefix + "urdf_file", "package://tron1_description/urdf/tron1.urdf"));
     const auto names = node.declare_parameter<std::vector<std::string>>(prefix + "joint_names");
     const auto pose = node.declare_parameter<std::vector<double>>(prefix + "leg_pose", std::vector<double>(kNumJoints, 0.0));
     leg_kp_ = node.declare_parameter<double>(prefix + "leg_kp", 150.0);
     leg_kd_ = node.declare_parameter<double>(prefix + "leg_kd", 4.0);
     ramp_duration_ = node.declare_parameter<double>(prefix + "ramp_duration", 1.0);
-    const double wheel_radius = node.declare_parameter<double>(prefix + "wheel_radius", 0.127);
+    const double wheel_radius = node.declare_parameter<double>(prefix + "wheel_radius", 0.1298);  // tyre torus at zero tilt
     const auto q = node.declare_parameter<std::vector<double>>(prefix + "q_pitch", {1.0, 100.0, 1.0, 10.0});
     const double r = node.declare_parameter<double>(prefix + "r_pitch", 1.0);
     const double q_yaw = node.declare_parameter<double>(prefix + "q_yaw", 1.0);

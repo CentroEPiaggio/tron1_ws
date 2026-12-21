@@ -21,7 +21,7 @@ colcon test --packages-select tron1_description        # tron1.urdf up to date; 
 
 `description.launch.py` is included by `tron1_bringup`'s `sim.launch.py` and `real.launch.py`.
 
-Who uses which description (2026-12-21): RViz and the model checks use this one. The controllers (`lqr_wip`, `wbc_qp`: `urdf_file`) and the simulator (`sim_node`'s default model) still use LimX's `robot.urdf` and `robot.xml`; they move to this description in the next step of the porting (`design/single_workspace_plan.md`, S3.5). The visual meshes and the joint names are the same, so RViz shows the same robot.
+Who uses this description (2026-12-21): everything. RViz, the controllers (`lqr_wip`, `wbc_qp`: `urdf_file: package://tron1_description/urdf/tron1.urdf`), the simulator (`sim_node`'s default model, `tron1_sim/models/tron1.xml`, made from it), the model checks and the thunder model. LimX's `robot.urdf` and `robot.xml` are no longer used by default; the dynamics of the two descriptions are the same (total mass 22.264 kg against 22.273, CoM within 0.2 mm), the tyres and the collisions differ.
 
 ## Tyre collision
 

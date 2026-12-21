@@ -5,6 +5,6 @@ tron1_control:
     joint_names: [abad_L_Joint, hip_L_Joint, knee_L_Joint, wheel_L_Joint,
                   abad_R_Joint, hip_R_Joint, knee_R_Joint, wheel_R_Joint]
     params:
-      urdf_file: package://robot_description/pointfoot/WF_TRON1A/urdf/robot.urdf
+      urdf_file: package://tron1_description/urdf/tron1.urdf
       kp: 42.0
       kd: 2.5

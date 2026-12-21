@@ -70,9 +70,9 @@ if(BUILD_TESTING)
   target_compile_definitions(test_wheelfoot_policy PRIVATE TRON1_CONTROL_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   target_link_libraries(test_wheelfoot_policy tron1_control_core)
 
+  find_package(tron1_description REQUIRED)
   ament_add_gtest(test_wip_model test/test_wip_model.cpp)
-  target_compile_definitions(test_wip_model PRIVATE
-    WF_TRON1A_URDF="${CMAKE_CURRENT_SOURCE_DIR}/../third_party/tron1-robot-description/pointfoot/WF_TRON1A/urdf/robot.urdf")
+  target_compile_definitions(test_wip_model PRIVATE TRON1_URDF="${tron1_description_DIR}/../urdf/tron1.urdf")
   target_link_libraries(test_wip_model tron1_control_core)
 endif()
 

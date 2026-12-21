@@ -20,9 +20,9 @@ class MujocoSim:
               'abad_R_Joint', 'hip_R_Joint', 'knee_R_Joint', 'wheel_R_Joint']
     BASE = 'base_Link'
 
-    def __init__(self, model_path, robot, viewer=True):
-        """robot: limxsdk Robot created with is_sim=True and already initialised."""
-        self.model = mujoco.MjModel.from_xml_path(model_path)
+    def __init__(self, model, robot, viewer=True):
+        """model: MjModel (tron1_sim.mjcf.load_model); robot: limxsdk Robot created with is_sim=True, initialised."""
+        self.model = model
         self.data = mujoco.MjData(self.model)
         self.robot = robot
         self.lock = threading.Lock()

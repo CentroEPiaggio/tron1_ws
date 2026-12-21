@@ -8,7 +8,7 @@
 
 ## Why one might
 
-- One physics engine end to end: the same MJCF (`tron1-robot-description/pointfoot/WF_TRON1A/xml/robot.xml`), contact model and PD law as `tron1_sim` and the evaluation. No USD conversion.
+- One physics engine end to end: the same MJCF (`tron1_sim/models/tron1.xml`, loaded with `tron1_sim.mjcf.load_model`), contact model and PD law as `tron1_sim` and the evaluation. No USD conversion.
 - Lighter than Isaac Sim: MuJoCo Warp needs an NVIDIA GPU but not an RTX one or Omniverse.
 
 What is lost: MuJoCo would no longer be an *independent* check. A policy that exploits MuJoCo's contact model would pass our evaluation; keep a second engine (Isaac Lab play, or Gazebo) for the sim-to-sim step before the real robot.

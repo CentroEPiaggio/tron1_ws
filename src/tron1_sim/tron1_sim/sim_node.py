@@ -11,23 +11,22 @@ import os
 import threading
 
 import rclpy
-from ament_index_python.packages import get_package_share_directory
 from nav_msgs.msg import Odometry
 from rclpy.executors import SingleThreadedExecutor
 from rclpy.node import Node
 from std_srvs.srv import Trigger
 from tron1_msgs.srv import Push
 
+from tron1_sim.mjcf import default_model_path, load_model
 from tron1_sim.mujoco_sim import MujocoSim
 
 
 class SimNode(Node):
     def __init__(self):
         super().__init__('tron1_sim')
-        default_model = os.path.join(get_package_share_directory('robot_description'),
-                                     'pointfoot', 'WF_TRON1A', 'xml', 'robot.xml')
         robot_type = self.declare_parameter('robot_type', 'WF_TRON1A').value
-        model_path = self.declare_parameter('model_path', default_model).value
+        # Empty: our model (tron1_sim/models/tron1.xml). LimX's: <robot_description>/pointfoot/WF_TRON1A/xml/robot.xml
+        model_path = self.declare_parameter('model_path', '').value or default_model_path()
         viewer = self.declare_parameter('viewer', True).value
         gt_rate = self.declare_parameter('ground_truth_rate', 200.0).value
         self.declare_parameter('mass_scale', 1.0)
@@ -43,7 +42,7 @@ class SimNode(Node):
         if not robot.init('127.0.0.1'):
             raise RuntimeError('limxsdk init failed')
 
-        self.sim = MujocoSim(model_path, robot, viewer)
+        self.sim = MujocoSim(load_model(model_path), robot, viewer)
         self.apply_mismatch()
         self.get_logger().info(f'Simulating {model_path}')
 

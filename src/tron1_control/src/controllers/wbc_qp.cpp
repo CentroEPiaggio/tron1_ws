@@ -16,7 +16,7 @@ public:
   void configure(rclcpp::Node & node, const std::string & prefix, double) override
   {
     const auto urdf = resolvePath(node.declare_parameter<std::string>(
-      prefix + "urdf_file", "package://robot_description/pointfoot/WF_TRON1A/urdf/robot.urdf"));
+      prefix + "urdf_file", "package://tron1_description/urdf/tron1.urdf"));
     kp_ = node.declare_parameter<double>(prefix + "kp", 42.0);
     kd_ = node.declare_parameter<double>(prefix + "kd", 2.5);
     pinocchio::urdf::buildModel(urdf, pinocchio::JointModelFreeFlyer(), model_);

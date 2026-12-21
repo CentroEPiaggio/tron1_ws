@@ -124,7 +124,7 @@ ros2 launch tron1_bringup sim.launch.py controller:=lqr_wip teleop:=true rviz:=t
 ```
 Or from the host: `CONTROLLER=lqr_wip ./run.bash sim`.
 
-Controllers: `pd_stand`, `rl_policy`, `lqr_wip`, `wbc_qp` (placeholder, does not balance), one YAML each in `src/tron1_bringup/config/controllers/`. Arguments: `viewer`, `rviz`, `teleop` (USB gamepad via `joy`; mapping in `config/teleop.yaml`), `composed` (bridge + controller in one process).
+Controllers: `pd_stand`, `rl_policy`, `lqr_wip`, `wbc_qp` (placeholder, does not balance), one YAML each in `src/tron1_bringup/config/controllers/`. Arguments: `viewer`, `rviz`, `teleop` (USB gamepad via `joy`; mapping in `config/teleop.yaml`), `composed` (bridge + controller in one process), `model_path` (MJCF to simulate; empty = our model, see [tron1_sim](src/tron1_sim/README.md)).
 
 Useful commands:
 ```bash

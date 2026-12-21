@@ -28,11 +28,13 @@ def generate_launch_description():
         DeclareLaunchArgument('only', default_value='', description='run only this scenario'),
         DeclareLaunchArgument('scenarios_file', default_value=os.path.join(
             get_package_share_directory('tron1_eval'), 'config', 'scenarios.yaml')),
+        DeclareLaunchArgument('model_path', default_value='',
+                              description='MJCF to simulate; empty = tron1_sim/models/tron1.xml'),
         DeclareLaunchArgument('viewer', default_value='false'),
         DeclareLaunchArgument('composed', default_value='false'),
 
         Node(package='tron1_sim', executable='sim_node', name='tron1_sim', output='screen',
-             parameters=[{'viewer': LC('viewer')}]),
+             parameters=[{'viewer': LC('viewer'), 'model_path': LC('model_path')}]),
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(os.path.join(share, 'launch', 'stack.launch.py')),
             launch_arguments={'controller': LC('controller'), 'backend': 'sim', 'autostart': 'false',

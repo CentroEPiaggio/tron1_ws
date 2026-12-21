@@ -21,12 +21,14 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('controller', default_value='rl_policy'),
         DeclareLaunchArgument('composed', default_value='false'),
+        DeclareLaunchArgument('model_path', default_value='',
+                              description='MJCF to simulate; empty = tron1_sim/models/tron1.xml'),
         DeclareLaunchArgument('viewer', default_value='true', description='MuJoCo viewer'),
         DeclareLaunchArgument('rviz', default_value='false'),
         DeclareLaunchArgument('teleop', default_value='false', description='USB gamepad on /joy'),
 
         Node(package='tron1_sim', executable='sim_node', name='tron1_sim', output='screen',
-             parameters=[{'viewer': LC('viewer')}]),
+             parameters=[{'viewer': LC('viewer'), 'model_path': LC('model_path')}]),
         include('tron1_bringup', 'stack.launch.py', {
             'controller': LC('controller'), 'backend': 'sim', 'autostart': 'true', 'composed': LC('composed')}),
         include('tron1_description', 'description.launch.py', {'rviz': LC('rviz')}),

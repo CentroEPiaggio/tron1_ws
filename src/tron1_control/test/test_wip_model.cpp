@@ -22,7 +22,7 @@ TEST(WipModel, ParamsAndClosedLoop)
 {
   const std::vector<std::string> names = {"abad_L_Joint", "hip_L_Joint", "knee_L_Joint", "wheel_L_Joint",
                                           "abad_R_Joint", "hip_R_Joint", "knee_R_Joint", "wheel_R_Joint"};
-  const WipParams p = computeWipParams(WF_TRON1A_URDF, names, Eigen::VectorXd::Zero(kNumJoints), 0.127);
+  const WipParams p = computeWipParams(TRON1_URDF, names, Eigen::VectorXd::Zero(kNumJoints), 0.1298);
 
   // URDF: 22.3 kg total, of which 2 x 1.08 kg wheels; CoM well above the axle.
   EXPECT_NEAR(p.body_mass + 2 * p.wheel_mass, 22.3, 0.2);
