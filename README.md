@@ -12,12 +12,12 @@ src/
   tron1_msgs/         JointCommand.msg, Push.srv
   tron1_bridge/       the only limxsdk user: state -> ROS, commands -> robot, watchdog, e-stop (C++)
   tron1_control/      controller host + plugins pd_stand, rl_policy, lqr_wip, wbc_qp (C++)
-  tron1_sim/          MuJoCo behind the limxsdk simulator interface, push/mismatch hooks (Python)
+  tron1_sim/          MuJoCo behind the limxsdk simulator interface, push/mismatch hooks; MJCF made from tron1_description (Python)
   tron1_planning/     teleop (Python)
   tron1_description/  URDF/xacro (torus tyres), robot_state_publisher + RViz
   tron1_model/        thunder model of the robot, generated C++ (dynamics, wheel contacts, linearisation)
   tron1_gazebo/       placeholder for a Gazebo simulator package (empty, ignored by colcon)
-  tron1_eval/         scenarios, runner, metrics, report (Python)
+  tron1_eval/         scenarios, runner, metrics, report; model checks check_sim, check_wheels (Python)
   tron1_bringup/      launch files and configuration
   third_party/        submodules: limxsdk-lowlevel, tron1-robot-description, tron1-rl-deploy-python
 docker/isaaclab/      separate Isaac Lab training image
@@ -96,7 +96,7 @@ colcon build          # afterwards (symlink-install and Release are the defaults
 source install/setup.bash
 ```
 
-Unit tests: `colcon test --packages-select tron1_bridge tron1_control tron1_eval && colcon test-result --verbose`.
+Tests: `colcon test && colcon test-result --verbose` (unit tests, the model against Pinocchio, the MuJoCo model checks).
 `tron1_control/test/test_wheelfoot_policy` checks the C++ observation builder and policy against the LimX Python reference; regenerate its fixture with `python3 src/tron1_control/test/gen_reference.py`.
 
 ## 4. Simulation
@@ -118,7 +118,7 @@ ros2 service call /tron1_sim/push tron1_msgs/srv/Push "{force: {x: 60.0}, durati
 ros2 topic pub --once /tron1/estop std_msgs/msg/Empty                           # latched e-stop
 ros2 service call /tron1/bridge/reset std_srvs/srv/Trigger                      # clear it
 ```
-The simulator runs on wall-clock time: if it cannot keep real time (slow machine, software rendering) wheel-foot balance degrades first; run with `viewer:=false` or a GPU.
+The MuJoCo model and its settings: [tron1_sim/README.md](src/tron1_sim/README.md). The simulator runs on wall-clock time: if it cannot keep real time (slow machine, software rendering) wheel-foot balance degrades first; run with `viewer:=false` or a GPU.
 
 ## 5. Evaluation
 
@@ -126,6 +126,8 @@ The simulator runs on wall-clock time: if it cannot keep real time (slow machine
 src/tron1_eval/run_eval.bash rl_policy lqr_wip     # or from the host: CONTROLLERS="rl_policy lqr_wip" ./run.bash eval
 ```
 Each controller runs every scenario of `src/tron1_eval/config/scenarios.yaml` (velocity step and ramp, yaw step, pushes, mass / CoM / friction / motor-strength mismatch) at the same rate and through the same interface. Bags (MCAP) and metadata go to `eval_results/<controller>/<scenario>/` in the workspace; the report (`report.md`, `metrics.csv`, plots) to `eval_results/report/`. Single scenario: `ros2 launch tron1_bringup eval.launch.py controller:=lqr_wip only:=push_longitudinal viewer:=true`.
+
+Model checks of the MuJoCo model (physics laws, tyre contact against the controller's model): `ros2 run tron1_eval check_sim`, `check_wheels`; see [tron1_eval/README.md](src/tron1_eval/README.md).
 
 ## 6. Real robot
 

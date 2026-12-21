@@ -20,5 +20,7 @@ setup(
     entry_points={'console_scripts': [
         'scenario_runner = tron1_eval.scenario_runner:main',
         'report = tron1_eval.report:main',
+        'check_sim = tron1_eval.check_sim:main',
+        'check_wheels = tron1_eval.check_wheels:main',
     ]},
 )

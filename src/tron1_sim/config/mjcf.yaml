@@ -1,0 +1,17 @@
+# MuJoCo-only settings of the TRON1 model: what the URDF does not carry. Read by `ros2 run tron1_sim make_mjcf`,
+# which writes models/tron1.xml. Values of LimX's MJCF (robot_description, pointfoot/WF_TRON1A/xml/robot.xml),
+# except the contact margin.
+# Joint ranges and torque limits come from the URDF (tron1_description), not from here.
+timestep: 0.001             # s
+initial_height: 0.92        # m, base_Link origin at reset (straight legs, wheels just above the floor)
+joints:                     # the 8 hinge joints, not the free joint of the base
+  armature: 0.01            # kg m^2
+  damping: 0.01             # N m s/rad
+  wheel_frictionloss: 0.01  # N m, wheel joints only
+contact:                    # every collision geom of the robot, and the floor
+  friction: [0.6, 0.005, 0.0001]   # sliding, torsional, rolling
+  condim: 3
+  # Contact margin 0, not LimX's 0.001: MuJoCo adds the margins of the two shapes in contact and lets them rest that
+  # far apart, so with 1 mm on the tyre and 1 mm on the floor the robot floated 1.9 mm above the floor and the
+  # tyre no longer touched where the controller's model says (check_wheels; tron1_sim/README.md, "Contact margin").
+  margin: 0.0               # m
