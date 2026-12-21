@@ -1,17 +1,12 @@
 // tron1_model (thunder, body twist) against Pinocchio's free-flyer on the same URDF.
 // Body twist is Pinocchio's own convention: v_pin = [twist_base; dq], a_pin = [acc_base; ddq], no conversion.
 #include <array>
-#include <cstdio>
-#include <fstream>
 #include <memory>
 #include <random>
-#include <regex>
-#include <sstream>
 #include <string>
 
 #include <gtest/gtest.h>
 
-#include <ament_index_cpp/get_package_share_directory.hpp>
 #include <pinocchio/algorithm/crba.hpp>
 #include <pinocchio/algorithm/frames.hpp>
 #include <pinocchio/algorithm/jacobian.hpp>
@@ -56,12 +51,6 @@ void set_state(thunder_tron1& model, const State& s){
 }
 
 double max_err(const Eigen::MatrixXd& a, const Eigen::MatrixXd& b){ return (a - b).cwiseAbs().maxCoeff(); }
-
-// the URDF without comments and without the folder of the meshes (an absolute path: it changes when the workspace moves)
-std::string comparable_urdf(const std::string& xml){
-	const std::string no_comments = std::regex_replace(xml, std::regex("<!--[\\s\\S]*?-->"), "");
-	return std::regex_replace(no_comments, std::regex("file://[^\"]*/meshes/"), "meshes/");
-}
 
 class Tron1Model : public ::testing::Test {
 protected:
@@ -140,20 +129,4 @@ TEST_F(Tron1Model, WheelKinematicsAndContacts){
 			EXPECT_LT(max_err(w.J_c*s.v_pin, v_point), kTol) << w.frame << " J_contact u, trial " << trial;
 		}
 	}
-}
-
-TEST(Tron1ModelSource, UrdfMatchesTheDescription){
-	// the model was generated from config/tron1.urdf: it must still be the expansion of tron1_description's xacro
-	const std::string xacro = ament_index_cpp::get_package_share_directory("tron1_description") + "/urdf/tron1.urdf.xacro";
-	struct Close { void operator()(FILE* f) const { pclose(f); } };
-	std::unique_ptr<FILE, Close> pipe(popen(("xacro " + xacro).c_str(), "r"));
-	ASSERT_TRUE(pipe) << "cannot run xacro";
-	std::string current;
-	std::array<char, 4096> buffer;
-	while (size_t n = fread(buffer.data(), 1, buffer.size(), pipe.get())) current.append(buffer.data(), n);
-	std::ifstream file(TRON1_URDF);
-	std::stringstream used;
-	used << file.rdbuf();
-	EXPECT_EQ(comparable_urdf(current), comparable_urdf(used.str()))
-		<< "tron1_description changed: run Tron1/generate_tron1_model.bash to regenerate the model";
 }

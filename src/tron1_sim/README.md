@@ -4,14 +4,15 @@ MuJoCo simulation of the TRON1 behind the limxsdk simulator interface: `tron1_br
 
 ## The MuJoCo model
 
-`models/tron1.xml` is made from our description (`tron1_description`), so MuJoCo, Pinocchio and the thunder model (`tron1_model`) see the same robot. It is generated; don't edit it.
+`models/tron1.xml` is made from our description (`tron1_description/urdf/tron1.urdf`), so MuJoCo, Pinocchio and the thunder model (`tron1_model`) see the same robot. It is generated; don't edit it.
 
 ```bash
-ros2 run tron1_sim make_mjcf               # from the workspace root, after changing tron1_description or config/mjcf.yaml
+./generate_models.bash                     # workspace root, host: after changing the xacro or config/mjcf.yaml
+ros2 run tron1_sim make_mjcf               # only this step, in a container from the workspace root
 colcon test --packages-select tron1_sim    # fails if models/tron1.xml is stale
 ```
 
-- `make_mjcf` (`tron1_sim/mjcf.py`) converts the expanded xacro with MuJoCo's `MjSpec`. It adds what the URDF does not carry, from `config/mjcf.yaml`:
+- `make_mjcf` (`tron1_sim/mjcf.py`) converts the URDF with MuJoCo's `MjSpec`. It adds what the URDF does not carry, from `config/mjcf.yaml`:
   - the free joint of the base;
   - the floor, light and camera;
   - the IMU site and sensors (`quat`, `gyro`, `acc`, at the `base_Link` origin), and the joint position sensors;

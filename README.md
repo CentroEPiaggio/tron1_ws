@@ -99,6 +99,23 @@ source install/setup.bash
 Tests: `colcon test && colcon test-result --verbose` (unit tests, the model against Pinocchio, the MuJoCo model checks).
 `tron1_control/test/test_wheelfoot_policy` checks the C++ observation builder and policy against the LimX Python reference; regenerate its fixture with `python3 src/tron1_control/test/gen_reference.py`.
 
+### Robot models
+
+One description, three generated models, all committed:
+
+```
+tron1_description/urdf/tron1.urdf.xacro                         edit this
+  └─ tron1_description/urdf/tron1.urdf                          the one URDF: RViz, controllers, Pinocchio
+       ├─ + tron1_sim/config/mjcf.yaml   ─> tron1_sim/models/tron1.xml          MuJoCo
+       └─ + tron1_model/config/tron1.yaml ─> tron1_model/generated/             thunder (C++)
+```
+
+After changing the xacro, `mjcf.yaml` or `tron1.yaml`, run on the host `./generate_models.bash`, then rebuild and test.
+- The script regenerates the URDF and the MuJoCo model in a throw-away container (the workspace must be built).
+- The thunder step is commented for now: thunder is not in this repository yet (it will be a submodule), see [tron1_model](src/tron1_model/README.md#regenerating).
+- Each generated file has a test that fails when it is stale.
+- For the thunder model, every build also prints a warning ("the thunder model ... is stale"): it is not an error, so the workspace still builds for those who cannot regenerate it.
+
 ## 4. Simulation
 
 ```bash

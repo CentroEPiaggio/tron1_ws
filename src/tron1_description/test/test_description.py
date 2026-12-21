@@ -1,5 +1,6 @@
-"""Checks on the expanded TRON1 URDF: joint names, total mass, physically valid inertias."""
+"""Checks on urdf/tron1.urdf: up to date with the xacro; joint names, total mass, physically valid inertias."""
 import os
+import re
 import subprocess
 import xml.etree.ElementTree as ET
 
@@ -14,10 +15,24 @@ JOINTS = ['abad_L_Joint', 'hip_L_Joint', 'knee_L_Joint', 'wheel_L_Joint',
 TOTAL_MASS = 9.585 + 0.001 + 2 * (1.469 + 2.3 + 1.49 + 1.08)   # base + imu + 2 legs [kg]
 
 
+SHARE = get_package_share_directory('tron1_description')
+
+
+def without_comments(xml):
+    return re.sub(r'<!--.*?-->', '', xml, flags=re.DOTALL)
+
+
 @pytest.fixture(scope='module')
 def urdf():
-    xacro_file = os.path.join(get_package_share_directory('tron1_description'), 'urdf', 'tron1.urdf.xacro')
-    return subprocess.run(['xacro', xacro_file], check=True, capture_output=True, text=True).stdout
+    with open(os.path.join(SHARE, 'urdf', 'tron1.urdf')) as f:
+        return f.read()
+
+
+def test_urdf_up_to_date(urdf):
+    # a fail means the xacro changed: run ./generate_models.bash (workspace root, on the host)
+    expanded = subprocess.run(['xacro', os.path.join(SHARE, 'urdf', 'tron1.urdf.xacro')],
+                              check=True, capture_output=True, text=True).stdout
+    assert without_comments(urdf) == without_comments(expanded)
 
 
 def test_joint_names(urdf):

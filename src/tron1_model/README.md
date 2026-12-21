@@ -38,27 +38,29 @@ The full definitions are in thunder's `docs/floating_base.md`, `docs/plugins/con
 
 ## Regenerating
 
-The thunder configuration is `config/tron1.yaml`; it is the single source of truth. After changing it, or after changing `tron1_description`, run on the host:
+The thunder configuration is `config/tron1.yaml`; it is the single source of truth. The model is generated from it and from `tron1_description/urdf/tron1.urdf`, the one URDF of the workspace (this package keeps no copy). After changing either, regenerate: see ["Robot models" in the workspace README](../../README.md#robot-models). For now the thunder step runs on the host from Giorgio's `Tron1` folder:
 
 ```bash
 Tron1/generate_tron1_model.bash          # this workspace (tron1_ws); tron1_ws_gazebo for the Gazebo one
 ```
 
-The script and thunder are not in this repository: they are in Giorgio's `Tron1` folder (`thunder_cli.bash`, thunder from `thunder_contacts`). Without them the package still builds, from the committed `generated/`.
+Thunder is not in this repository yet (it will be a submodule). Without it the package still builds, from the committed `generated/`.
 
-The script runs three steps:
-1. it expands the xacro in a throw-away container of this workspace (`./run.bash dev`; the workspace must be built);
-2. it runs `thunder gen` in the thunder container (`Tron1/thunder_cli.bash`);
-3. it copies the result into `generated/` and the URDF into `config/tron1.urdf`.
+The script:
+1. copies `tron1_description/urdf/tron1.urdf` and `config/tron1.yaml` into the thunder working folder;
+2. runs `thunder gen` in the thunder container (`Tron1/thunder_cli.bash`, thunder from `thunder_contacts`);
+3. copies the result into `generated/`.
 
-`generated/THUNDER_VERSION` records the thunder commit used.
+`generated/THUNDER_VERSION` records the thunder commit used. `generated/SOURCES` records the SHA-256 of the URDF and of `config/tron1.yaml` it was generated from.
+
+**Stale model.** Every build compares those hashes with the current files (`cmake/check_sources.cmake`). If one changed, it prints a warning, "the thunder model (tron1_model/generated) is stale". It is not an error, so the workspace still builds for those who cannot regenerate. The test `test_sources` fails in the same case.
 
 ## Tests
 
-`colcon test --packages-select tron1_model` compares the model with Pinocchio's free-flyer on the same URDF:
-- the joint order;
-- `M`, `G`, `Cdq`, `C` and `tau`;
-- the wheel `J` and `J_dot`;
-- the contact point (the lowest point of the torus, from Pinocchio's wheel frame) and `J_contact u` against the velocity of the wheel point at the contact.
-
-It also fails if `config/tron1.urdf` no longer matches `tron1_description` (the model is stale). The comparison ignores comments and the folder of the meshes, an absolute path that changes when the workspace moves.
+`colcon test --packages-select tron1_model`:
+- `test_model` compares the model with Pinocchio's free-flyer on `tron1_description/urdf/tron1.urdf`:
+  - the joint order;
+  - `M`, `G`, `Cdq`, `C` and `tau`;
+  - the wheel `J` and `J_dot`;
+  - the contact point (the lowest point of the torus, from Pinocchio's wheel frame) and `J_contact u` against the velocity of the wheel point at the contact.
+- `test_sources` fails if `generated/` is stale (above).

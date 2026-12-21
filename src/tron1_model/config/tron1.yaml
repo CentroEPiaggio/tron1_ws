@@ -7,7 +7,7 @@ pipeline:
   generators: [robot_generator]
 
 urdf_loader:
-  urdf_path: tron1.urdf            # tron1_description/urdf/tron1.urdf.xacro, expanded by the generation script
+  urdf_path: tron1.urdf            # tron1_description/urdf/tron1.urdf, copied here by the generation script
   base_link: base_Link
   gravity: {value: [0, 0, -9.81]}
 

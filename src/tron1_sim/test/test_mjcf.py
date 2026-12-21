@@ -1,4 +1,4 @@
-"""models/tron1.xml: up to date with tron1_description and config/mjcf.yaml, and loadable."""
+"""models/tron1.xml: up to date with tron1_description/urdf/tron1.urdf and config/mjcf.yaml, and loadable."""
 from pathlib import Path
 
 import pytest
@@ -10,7 +10,7 @@ MODEL = PKG / 'models' / 'tron1.xml'
 
 
 def test_model_up_to_date():
-    # a fail means the description or the settings changed: ros2 run tron1_sim make_mjcf (workspace root)
+    # a fail means the URDF or the settings changed: ./generate_models.bash (workspace root, on the host)
     assert MODEL.read_text() == generate(PKG / 'config' / 'mjcf.yaml')
 
 

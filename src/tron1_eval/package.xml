@@ -23,7 +23,6 @@
   <exec_depend>tron1_description</exec_depend>
   <exec_depend>tron1_model</exec_depend>
   <exec_depend>pinocchio</exec_depend>
-  <exec_depend>xacro</exec_depend>
   <test_depend>python3-pytest</test_depend>
 
   <export>

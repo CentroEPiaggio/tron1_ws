@@ -1,7 +1,8 @@
 <?xml version="1.0"?>
 <!-- LimX TRON1 wheel-foot (WF_TRON1A), adapted from limxdynamics/robot-description (see NOTICE.md).
-     Pure description: kinematics, inertias, collisions. Simulation tags (Gazebo, ros2_control) are added by
-     the xacro of tron1_gazebo, the thunder variant (floating base) by the one of tron1_model. -->
+     Pure description: kinematics, inertias, collisions. Expanded into tron1.urdf by generate_models.bash.
+     What a simulator or a model needs beyond it is added there: tron1_sim/config/mjcf.yaml (MuJoCo),
+     tron1_model/config/tron1.yaml (thunder: floating base, tyres). -->
 <robot name="tron1" xmlns:xacro="http://www.ros.org/wiki/xacro">
 
     <xacro:include filename="$(find tron1_description)/urdf/const.xacro"/>
@@ -12,7 +13,7 @@
         <visual>
             <origin rpy="0 0 0" xyz="0 0 0"/>
             <geometry>
-                <mesh filename="file://$(find robot_description)/pointfoot/WF_TRON1A/meshes/base_Link.STL" scale="1 1 1"/>
+                <mesh filename="package://robot_description/pointfoot/WF_TRON1A/meshes/base_Link.STL" scale="1 1 1"/>
             </geometry>
             <material name="orange"/>
         </visual>

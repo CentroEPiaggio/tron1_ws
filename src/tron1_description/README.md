@@ -3,7 +3,8 @@
 URDF/xacro of the LimX TRON1 wheel-foot robot (WF_TRON1A): kinematics, inertias, collisions; the launches for robot_state_publisher and RViz. Origin and changes are listed in `NOTICE.md`.
 
 - Main file: `urdf/tron1.urdf.xacro`. Model constants are in `urdf/const.xacro`.
-- Meshes: from the upstream package `robot_description` (submodule `src/third_party/tron1-robot-description`), not copied here.
+- **`urdf/tron1.urdf`** is its expansion, committed: the one URDF that everything reads (RViz, the controllers, Pinocchio in the checks, the MuJoCo model, the thunder model). Don't edit it; after changing the xacro run `./generate_models.bash` (workspace root, host; see ["Robot models"](../../README.md#robot-models)). A test fails while it is stale.
+- Meshes: from the upstream package `robot_description` (submodule `src/third_party/tron1-robot-description`), not copied here. They are referenced as `package://robot_description/...`, so the URDF has no absolute path.
 - Joints, in this order: `abad_L_Joint, hip_L_Joint, knee_L_Joint, wheel_L_Joint`, then the same for R. These are the LimX SDK names.
 - Frames: `base_Link` (the floating base), `imu_Link`, `<abad|hip|knee|wheel>_<L|R>_Link`.
 - Total mass 22.264 kg.
@@ -15,12 +16,12 @@ URDF/xacro of the LimX TRON1 wheel-foot robot (WF_TRON1A): kinematics, inertias,
 ```bash
 ros2 launch tron1_description description.launch.py   # robot_state_publisher on /tron1/joint_states + RViz (rviz:=false)
 ros2 launch tron1_description display.launch.py       # RViz with joint sliders, no robot needed
-colcon test --packages-select tron1_description        # names, mass, physical inertias
+colcon test --packages-select tron1_description        # tron1.urdf up to date; names, mass, physical inertias
 ```
 
 `description.launch.py` is included by `tron1_bringup`'s `sim.launch.py` and `real.launch.py`.
 
-Who uses which description (2026-12-18): RViz uses this one. The controllers (`lqr_wip`, `wbc_qp`: `urdf_file`) and the simulator (`tron1_sim`: MJCF) still use LimX's `robot.urdf` and `robot.xml`; they move to this description with the MuJoCo model made from it (`design/single_workspace_plan.md`, step 3). The visual meshes and the joint names are the same, so RViz shows the same robot.
+Who uses which description (2026-12-21): RViz and the model checks use this one. The controllers (`lqr_wip`, `wbc_qp`: `urdf_file`) and the simulator (`sim_node`'s default model) still use LimX's `robot.urdf` and `robot.xml`; they move to this description in the next step of the porting (`design/single_workspace_plan.md`, S3.5). The visual meshes and the joint names are the same, so RViz shows the same robot.
 
 ## Tyre collision
 
@@ -50,6 +51,6 @@ Spheres follow the torus exactly when the wheel tilts, but the wheel is slightly
 
 With 180 spheres, the tyre took about 80 % of each physics step. The likely cause: the bounding box of each sphere overlaps those of about 27 neighbours on the same wheel, and the collision detector looks at every such pair before discarding it (2428 pairs per wheel; the number, and the cost, grow 4× when the spheres double). The disks of a wheel give 300 pairs.
 
-**In Gazebo:** `check_wheels` of `tron1_ws_gazebo` checks that the tyre touches the ground where the controller's model says (0.02 mm into it) and rolls without slip (≤ 1 cm/s). It moves to `tron1_eval` for MuJoCo in step 3.
+**Wheel-contact check:** `check_wheels` checks that the tyre touches the ground where the controller's model says, and rolls without slip. In Gazebo (`tron1_ws_gazebo`): 0.02 mm into the ground, slip ≤ 1 cm/s. In MuJoCo (`ros2 run tron1_eval check_wheels`, [tron1_eval](../tron1_eval/README.md#check_wheels-the-tyre-against-the-controllers-model)): 0.14 mm into it, slip ≤ 1.9 cm/s.
 
 **Behaviour:** the same. With 5, 9 and 25 disks and with 90 spheres, all the stability cases pass, with the same numbers within a few hundredths of a degree. The lateral margins with 9 and 25 disks match those with 180 spheres within the search step. After a push, the robot stopped closer to its start with disks: 0–2 mm, against 3–8 mm with 180 spheres and up to 14 mm with 90. This is probably the rolling ripple of the spheres acting as a small rolling resistance; not verified.

@@ -1,16 +1,15 @@
-"""The robot for the model checks: Pinocchio on tron1_description's URDF (the reference) with the state of
+"""The robot for the model checks: Pinocchio on tron1_description's URDF (urdf/tron1.urdf, the reference) with the state of
 tron1_sim's MuJoCo model, the model tyre (the torus of tron1_model's thunder configuration), and the standing
 equilibrium."""
 import math
 import os
-import subprocess
 from collections import namedtuple
 
 import numpy as np
 import pinocchio as pin
 import yaml
 from ament_index_python.packages import get_package_share_directory
-from tron1_sim.mjcf import JOINTS, default_model_path, load_model
+from tron1_sim.mjcf import JOINTS, default_model_path, load_model, read_urdf
 
 Z = np.array([0.0, 0.0, 1.0])
 Contact = namedtuple('Contact', 'point velocity forward')    # world axes; forward = rolling direction on the ground
@@ -43,9 +42,7 @@ class Robot:
     """Pinocchio model of the URDF, set from a MuJoCo state (qpos, qvel of tron1_sim's model)."""
 
     def __init__(self, mj_model):
-        xacro = os.path.join(get_package_share_directory('tron1_description'), 'urdf', 'tron1.urdf.xacro')
-        urdf = subprocess.run(['xacro', xacro], check=True, capture_output=True, text=True).stdout
-        self.model = pin.buildModelFromXML(urdf, pin.JointModelFreeFlyer())
+        self.model = pin.buildModelFromXML(read_urdf(), pin.JointModelFreeFlyer())
         self.data = self.model.createData()
         self.mass = pin.computeTotalMass(self.model)
         # joints matched by name, so that a different order in the two models shows up as an error, not silently
