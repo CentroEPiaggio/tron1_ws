@@ -109,6 +109,13 @@ docker compose -f docker/isaaclab/docker-compose.yml run --rm train
 ${ISAACLAB_PATH}/isaaclab.sh -p scripts/rsl_rl/train.py --task Isaac-Limx-WF-Blind-Flat-v0 --num_envs 4096 --headless
 ${ISAACLAB_PATH}/isaaclab.sh -p scripts/rsl_rl/play.py --task Isaac-Limx-WF-Blind-Flat-Play-v0   # exports ONNX
 ```
+
+Our own tasks live in `docker/isaaclab/tron1_training/` (mounted in the container, LimX code unchanged). `Isaac-Tron1-WF-NoDrift-v0` is the LimX blind-flat task changed to remove the yaw drift of the official policy at zero command; the changes are listed in `no_drift_cfg.py`.
+```bash
+${ISAACLAB_PATH}/isaaclab.sh -p /workspace/tron1_training/run.py train --task Isaac-Tron1-WF-NoDrift-v0 --num_envs 4096 --headless
+${ISAACLAB_PATH}/isaaclab.sh -p /workspace/tron1_training/export.py <model.pt> <output_dir>   # ONNX, no simulator
+${ISAACLAB_PATH}/isaaclab.sh -p /workspace/tron1_training/test_symmetry.py                    # CPU only
+```
 `play.py` writes `policy.onnx` and `encoder.onnx` to an `exported/` folder next to the checkpoint (under `docker/isaaclab/logs/`). To deploy: make a folder like `src/tron1_control/policies/wf_tron1a_isaaclab/` with the two ONNX files and a `params.yaml` in the LimX format (copy the official one and adjust if the training config changed), then point `policy_dir` in `config/controllers/rl_policy.yaml` (or a copy of it) to it. Validate sim-to-sim in MuJoCo with the evaluation before the real robot.
 
 ## Licenses

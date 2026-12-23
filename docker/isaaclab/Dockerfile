@@ -17,6 +17,9 @@ RUN git clone https://github.com/limxdynamics/tron1-rl-isaaclab.git /workspace/t
     && ${ISAACLAB_PATH}/isaaclab.sh -p -m pip install --no-build-isolation -e exts/bipedal_locomotion \
     && ${ISAACLAB_PATH}/isaaclab.sh -p -m pip install --no-build-isolation -e rsl_rl
 
+# The base image has PyTorch 2.5.1 + CUDA 12.4, which does not support Blackwell GPUs (sm_120).
+RUN ${ISAACLAB_PATH}/isaaclab.sh -p -m pip install torch==2.7.0 torchvision==0.22.0 --index-url https://download.pytorch.org/whl/cu128
+
 WORKDIR /workspace/tron1-rl-isaaclab
 # The base image starts Isaac Sim's streaming app; here we want a shell.
 ENTRYPOINT []

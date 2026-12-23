@@ -3,13 +3,15 @@
 services:
   train:
     build: .
-    image: tron1-isaaclab:2.1.0
+    image: tron1-isaaclab:2.1.0-cu128
     environment:
       - ACCEPT_EULA=Y
       - PRIVACY_CONSENT=Y
     volumes:
       # Checkpoints and exported ONNX policies land here on the host.
       - ./logs:/workspace/tron1-rl-isaaclab/logs
+      # Our tasks on top of the LimX code (see tron1_training/run.py).
+      - ./tron1_training:/workspace/tron1_training:ro
     network_mode: host
     deploy:
       resources:
