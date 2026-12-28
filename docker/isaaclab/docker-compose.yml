@@ -3,7 +3,7 @@
 services:
   train:
     build: .
-    image: tron1-isaaclab:2.1.0-cu128
+    image: tron1-isaaclab:2.1.0-cu128-warp1.8
     environment:
       - ACCEPT_EULA=Y
       - PRIVACY_CONSENT=Y
