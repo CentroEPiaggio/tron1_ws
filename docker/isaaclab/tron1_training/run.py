@@ -11,15 +11,18 @@ import gymnasium as gym
 SCRIPTS = "/workspace/tron1-rl-isaaclab/scripts/rsl_rl"
 
 # Strings: the configuration is imported only after Isaac Sim has started.
-gym.register(
-    id="Isaac-Tron1-WF-NoDrift-v0",
-    entry_point="isaaclab.envs:ManagerBasedRLEnv",
-    disable_env_checker=True,
-    kwargs={
-        "env_cfg_entry_point": "tron1_training.no_drift_cfg:WFNoDriftEnvCfg",
-        "rsl_rl_cfg_entry_point": "tron1_training.no_drift_cfg:WFNoDriftRunnerCfg",
-    },
-)
+for name, env_cfg in (("NoDrift", "no_drift_cfg:WFNoDriftEnvCfg"),
+                      ("Still", "still_cfg:WFStillEnvCfg"),
+                      ("StillFriction", "still_cfg:WFStillFrictionEnvCfg")):
+    gym.register(
+        id=f"Isaac-Tron1-WF-{name}-v0",
+        entry_point="isaaclab.envs:ManagerBasedRLEnv",
+        disable_env_checker=True,
+        kwargs={
+            "env_cfg_entry_point": f"tron1_training.{env_cfg}",
+            "rsl_rl_cfg_entry_point": "tron1_training.no_drift_cfg:WFNoDriftRunnerCfg",
+        },
+    )
 
 script = os.path.join(SCRIPTS, sys.argv[1] + ".py")
 sys.path[0] = SCRIPTS
