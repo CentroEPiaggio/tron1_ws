@@ -110,7 +110,7 @@ ${ISAACLAB_PATH}/isaaclab.sh -p scripts/rsl_rl/train.py --task Isaac-Limx-WF-Bli
 ${ISAACLAB_PATH}/isaaclab.sh -p scripts/rsl_rl/play.py --task Isaac-Limx-WF-Blind-Flat-Play-v0   # exports ONNX
 ```
 
-Our own tasks live in `docker/isaaclab/tron1_training/` (mounted in the container, LimX code unchanged). `Isaac-Tron1-WF-NoDrift-v0` is the LimX blind-flat task changed to remove the yaw drift of the official policy at zero command; the changes are listed in `no_drift_cfg.py`.
+Our own tasks live in `docker/isaaclab/tron1_training/` (mounted in the container, LimX code unchanged). `Isaac-Tron1-WF-NoDrift-v0` is the LimX blind-flat task changed to remove the yaw drift of the official policy at zero command; the changes are listed in `no_drift_cfg.py`. `Isaac-Tron1-WF-OneWheel-v0` balances on the left wheel only (`one_wheel_cfg.py`), with round tyres (`round_wheel.py`).
 ```bash
 ${ISAACLAB_PATH}/isaaclab.sh -p /workspace/tron1_training/run.py train --task Isaac-Tron1-WF-NoDrift-v0 --num_envs 4096 --headless
 ${ISAACLAB_PATH}/isaaclab.sh -p /workspace/tron1_training/export.py <model.pt> <output_dir>   # ONNX, no simulator
